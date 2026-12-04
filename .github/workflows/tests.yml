@@ -92,9 +92,14 @@ jobs:
           "$RUNNER_TEMP/otel-146/bin/python" -m pip install --no-deps opentelemetry-api==1.46.0
           "$RUNNER_TEMP/otel-146/bin/python" -m pip check
           "$RUNNER_TEMP/otel-146/bin/python" -m tools.ci_compatibility_probe telemetry incompatible
-      - name: Synthetic MP3 diagnostics with original worker limits
-        run: python -m tools.ci_compatibility_probe audio
-      - name: Original signed HTTP MP3 regression and all audio transport controls on newer runner
+      - name: Synthetic MP3 diagnostics and original signed HTTP regressions
         env:
           PYTHONPATH: tests
-        run: python -m unittest -v test_audio_transport_integration.AudioHttpIntegrationTests test_audio_convert_atomic.AtomicAudioConversionTests
+        run: |
+          # Execute both checks even if the first fails; neither failure is waived.
+          set +e
+          python -m tools.ci_compatibility_probe audio
+          probe_status=$?
+          python -m unittest -v test_audio_transport_integration.AudioHttpIntegrationTests test_audio_convert_atomic.AtomicAudioConversionTests
+          test_status=$?
+          test "$probe_status" -eq 0 && test "$test_status" -eq 0

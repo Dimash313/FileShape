@@ -7,6 +7,7 @@ import importlib.metadata
 import json
 import os
 from pathlib import Path
+import resource
 import subprocess
 import sys
 import tempfile
@@ -46,6 +47,16 @@ def telemetry(expected):
 def audio():
     from api.worker_runner import _resource_limits, _worker_environment
 
+    def as_only():
+        resource.setrlimit(resource.RLIMIT_AS, (512 * 1024**2,) * 2)
+
+    def except_as():
+        resource.setrlimit(resource.RLIMIT_CPU, (47, 48))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (50 * 1024**2,) * 2)
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+
+    modes = {"none": None, "all": _resource_limits, "as_only": as_only, "except_as": except_as}
+    candidate_ok = False
     print("AUDIO_PROBE_ENV", json.dumps({"cpus": len(os.sched_getaffinity(0)),
           "python": sys.version.split()[0]}), flush=True)
     with tempfile.TemporaryDirectory(prefix="fileshape-ci-synthetic-") as folder:
@@ -57,7 +68,12 @@ def audio():
             writer.writeframes(b"\0" * 32000)
         fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         try:
-            for limited, fixed in ((False, False), (True, False), (True, True)):
+            # Unrestricted/partial-limit controls are synthetic diagnostics ONLY.
+            # All production conversions retain the complete worker limits.
+            cases = (("none", False, False), ("all", False, False),
+                     ("as_only", False, False), ("except_as", False, False),
+                     ("all", True, False), ("all", False, True), ("all", True, True))
+            for mode, fixed, arena in cases:
                 stage_fd, stage = tempfile.mkstemp(suffix=".mp3", dir=folder)
                 os.close(stage_fd)
                 command = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
@@ -74,21 +90,25 @@ def audio():
                     command[output_index:output_index] = ["-threads", "1"]
                 # File-backed capture, log only a bounded prefix of synthetic
                 # diagnostics; no native logs from real uploads are exposed.
+                env = _worker_environment()
+                if arena:
+                    env["MALLOC_ARENA_MAX"] = "1"
                 with tempfile.TemporaryFile(dir=folder) as errors:
                     result = subprocess.run(command, stdin=subprocess.DEVNULL,
                                             stdout=subprocess.DEVNULL, stderr=errors,
                                             pass_fds=(fd,), timeout=65, check=False,
-                                            env=_worker_environment(),
-                                            preexec_fn=_resource_limits if limited else None)
+                                            env=env, preexec_fn=modes[mode])
                     errors.seek(0)
                     diagnostic = errors.read(2048).decode("utf-8", errors="replace")
-                print("AUDIO_PROBE", json.dumps({"limited": limited, "bounded_threads": fixed,
+                print("AUDIO_PROBE", json.dumps({"limits": mode, "bounded_threads": fixed, "arena_max_one": arena,
                       "returncode": result.returncode, "bytes": Path(stage).stat().st_size,
                       "stderr": diagnostic.replace(folder, "<synthetic>")}), flush=True)
-                if fixed and (result.returncode != 0 or not 0 < Path(stage).stat().st_size <= 44 * 1024**2):
-                    raise AssertionError("bounded-thread native conversion failed")
+                if (mode, fixed, arena) == ("all", True, False):
+                    candidate_ok = result.returncode == 0 and 0 < Path(stage).stat().st_size <= 44 * 1024**2
         finally:
             os.close(fd)
+    if not candidate_ok:
+        raise AssertionError("current bounded-thread native conversion failed")
     # This comparison reports evidence, not a waiver: the original signed HTTP
     # test and full mandatory suite run separately and fail normally.
 
