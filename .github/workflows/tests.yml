@@ -40,8 +40,8 @@ jobs:
           ffmpeg -version | head -n 1
       - name: Synthetic compatibility probe (supported runner)
         run: |
-          python tools/ci_compatibility_probe.py telemetry compatible
-          python tools/ci_compatibility_probe.py audio
+          python -m tools.ci_compatibility_probe telemetry compatible
+          python -m tools.ci_compatibility_probe audio
       - name: Compile sources
         run: python -m compileall -q main.py config.py api services tests
       - name: Run tests
@@ -61,9 +61,7 @@ jobs:
         with:
           node-version: "22.23.5"
       - name: Install frontend dependencies
-        run: npm install --no-audit --no-fund
-      - name: Capture resolved frontend lock for review
-        run: node -e 'console.log("FILESHAPE_LOCK_JSON=" + JSON.stringify(require("./package-lock.json")))'
+        run: npm ci --no-audit --no-fund
       - name: Test background job tracking
         run: npm test
       - name: Typecheck and build Mini App
@@ -89,13 +87,13 @@ jobs:
           ffmpeg -version | head -n 1
       - name: Compare telemetry API in isolated environment
         run: |
-          python tools/ci_compatibility_probe.py telemetry compatible
+          python -m tools.ci_compatibility_probe telemetry compatible
           python -m venv --system-site-packages "$RUNNER_TEMP/otel-146"
           "$RUNNER_TEMP/otel-146/bin/python" -m pip install --no-deps opentelemetry-api==1.46.0
           "$RUNNER_TEMP/otel-146/bin/python" -m pip check
-          "$RUNNER_TEMP/otel-146/bin/python" tools/ci_compatibility_probe.py telemetry incompatible
+          "$RUNNER_TEMP/otel-146/bin/python" -m tools.ci_compatibility_probe telemetry incompatible
       - name: Synthetic MP3 diagnostics with original worker limits
-        run: python tools/ci_compatibility_probe.py audio
+        run: python -m tools.ci_compatibility_probe audio
       - name: Original signed HTTP MP3 regression on newer runner
         env:
           PYTHONPATH: tests
