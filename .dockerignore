@@ -1,6 +1,7 @@
 # Runtime source allowlist; exclude frontend, test data, state and secrets.
 **
 !requirements.txt
+!constraints-linux-py312.txt
 !main.py
 !config.py
 !api/

@@ -107,6 +107,25 @@ class AudioHttpIntegrationTests(unittest.TestCase):
             media.write_bytes(response.content)
             self.assertEqual(probe_audio(media)["codec"], "mp3")
 
+    def test_signed_api_real_ogg_wav_under_worker_limits(self):
+        for fmt, codec, magic in (("ogg", "opus", b"OggS"), ("wav", "pcm_s16le", b"RIFF")):
+            with self.subTest(fmt=fmt):
+                response = self.post(action="audio:" + fmt)
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(response.headers.get("cache-control"), "no-store")
+                self.assertEqual(response.headers.get("x-content-type-options"), "nosniff")
+                self.assertIn("attachment", response.headers.get("content-disposition", ""))
+                self.assertTrue(response.headers.get("x-fileshape-job-id"))
+                self.assertEqual(response.content[:4], magic)
+                self.assert_workspaces_gone()
+                with tempfile.TemporaryDirectory() as folder:
+                    result = Path(folder) / ("received." + fmt)
+                    result.write_bytes(response.content)
+                    info = probe_audio(result, exact=True)
+                    self.assertEqual(info["codec"], codec)
+                    self.assertAlmostEqual(info["seconds"], 1, delta=0.3)
+        self.assertEqual(len(self.created_workspaces), 2)
+
     def test_missing_or_tampered_telegram_auth_rejected_before_workspace(self):
         for headers in ({}, {"X-Telegram-Init-Data": "bad-signature"}):
             with self.subTest(headers=headers):

@@ -192,6 +192,10 @@ def convert_audio(source: Path, target: Path, output_format: str) -> dict:
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    # glibc per-thread arenas reserve virtual address space.
+                    # Bound allocator arenas for this native child only; keep
+                    # the worker's existing memory, time and file limits.
+                    env={**os.environ, "MALLOC_ARENA_MAX": "1"},
                     timeout=65, check=False, pass_fds=(source_fd,),
                 )
             except subprocess.TimeoutExpired:
