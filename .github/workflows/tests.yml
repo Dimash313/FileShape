@@ -94,7 +94,7 @@ jobs:
           "$RUNNER_TEMP/otel-146/bin/python" -m tools.ci_compatibility_probe telemetry incompatible
       - name: Synthetic MP3 diagnostics with original worker limits
         run: python -m tools.ci_compatibility_probe audio
-      - name: Original signed HTTP MP3 regression on newer runner
+      - name: Original signed HTTP MP3 regression and all audio transport controls on newer runner
         env:
           PYTHONPATH: tests
-        run: python -m unittest -v test_audio_transport_integration.AudioHttpIntegrationTests.test_signed_api_real_mp3_response_and_workspace_lifecycle
+        run: python -m unittest -v test_audio_transport_integration.AudioHttpIntegrationTests test_audio_convert_atomic.AtomicAudioConversionTests

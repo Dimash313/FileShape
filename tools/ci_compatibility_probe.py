@@ -7,7 +7,6 @@ import importlib.metadata
 import json
 import os
 from pathlib import Path
-import resource
 import subprocess
 import sys
 import tempfile
@@ -44,16 +43,8 @@ def telemetry(expected):
             raise AssertionError("expected incompatibility was not reproduced")
 
 
-def worker_limits():
-    # Match the current api.worker_runner._resource_limits exactly.
-    resource.setrlimit(resource.RLIMIT_AS, (512 * 1024**2,) * 2)
-    resource.setrlimit(resource.RLIMIT_CPU, (47, 48))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (50 * 1024**2,) * 2)
-    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-
-
 def audio():
-    from api.worker_runner import _worker_environment
+    from api.worker_runner import _resource_limits, _worker_environment
 
     print("AUDIO_PROBE_ENV", json.dumps({"cpus": len(os.sched_getaffinity(0)),
           "python": sys.version.split()[0]}), flush=True)
@@ -66,7 +57,7 @@ def audio():
             writer.writeframes(b"\0" * 32000)
         fd = os.open(source, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
         try:
-            for limited in (False, True):
+            for limited, fixed in ((False, False), (True, False), (True, True)):
                 stage_fd, stage = tempfile.mkstemp(suffix=".mp3", dir=folder)
                 os.close(stage_fd)
                 command = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
@@ -74,6 +65,13 @@ def audio():
                            "-map", "0:a:0", "-vn", "-sn", "-dn", "-map_metadata", "-1",
                            "-map_chapters", "-1", "-t", "600", "-fs", str(44 * 1024**2),
                            "-c:a", "libmp3lame", "-b:a", "128k", stage]
+                if fixed:
+                    # Exact scheduling-only delta used by convert_audio.
+                    input_index = command.index("-i")
+                    command[input_index:input_index] = ["-threads", "1"]
+                    command[1:1] = ["-filter_threads", "1"]
+                    output_index = command.index("-c:a")
+                    command[output_index:output_index] = ["-threads", "1"]
                 # File-backed capture, log only a bounded prefix of synthetic
                 # diagnostics; no native logs from real uploads are exposed.
                 with tempfile.TemporaryFile(dir=folder) as errors:
@@ -81,12 +79,14 @@ def audio():
                                             stdout=subprocess.DEVNULL, stderr=errors,
                                             pass_fds=(fd,), timeout=65, check=False,
                                             env=_worker_environment(),
-                                            preexec_fn=worker_limits if limited else None)
+                                            preexec_fn=_resource_limits if limited else None)
                     errors.seek(0)
                     diagnostic = errors.read(2048).decode("utf-8", errors="replace")
-                print("AUDIO_PROBE", json.dumps({"limited": limited,
+                print("AUDIO_PROBE", json.dumps({"limited": limited, "bounded_threads": fixed,
                       "returncode": result.returncode, "bytes": Path(stage).stat().st_size,
                       "stderr": diagnostic.replace(folder, "<synthetic>")}), flush=True)
+                if fixed and (result.returncode != 0 or not 0 < Path(stage).stat().st_size <= 44 * 1024**2):
+                    raise AssertionError("bounded-thread native conversion failed")
         finally:
             os.close(fd)
     # This comparison reports evidence, not a waiver: the original signed HTTP

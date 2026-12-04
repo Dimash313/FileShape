@@ -43,6 +43,33 @@ class AtomicAudioConversionTests(unittest.TestCase):
                 self.assertEqual(stat.S_IMODE(target.stat().st_mode), 0o600)
                 self.assert_no_scratch()
 
+    def test_real_conversion_bounds_filter_decoder_and_encoder_threads(self):
+        real_run = subprocess.run
+        commands = []
+
+        def inspect(command, *args, **kwargs):
+            if Path(command[0]).name == "ffmpeg":
+                commands.append(command)
+                input_index = command.index("-i")
+                self.assertEqual(command[command.index("-filter_threads") + 1], "1")
+                self.assertEqual(command[:input_index].count("-threads"), 1)
+                self.assertEqual(command[command.index("-threads") + 1], "1")
+                output_options = command[input_index + 2:]
+                self.assertEqual(output_options.count("-threads"), 1)
+                self.assertEqual(output_options[output_options.index("-threads") + 1], "1")
+                self.assertEqual(kwargs["timeout"], 65)
+                self.assertEqual(len(kwargs["pass_fds"]), 1)
+            return real_run(command, *args, **kwargs)
+
+        with patch("services.audio_tools.subprocess.run", side_effect=inspect):
+            for fmt, codec in (("mp3", "mp3"), ("ogg", "opus"), ("wav", "pcm_s16le")):
+                with self.subTest(fmt=fmt):
+                    target = self.root / ("bounded." + fmt)
+                    convert_audio(self.source, target, fmt)
+                    self.assertEqual(probe_audio(target, exact=True)["codec"], codec)
+                    self.assert_no_scratch()
+        self.assertEqual(len(commands), 3)
+
     def test_preexisting_result_is_not_modified_or_probed(self):
         self.target.write_bytes(b"previous result")
         with patch("services.audio_tools.subprocess.run") as run:

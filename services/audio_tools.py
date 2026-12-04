@@ -178,13 +178,16 @@ def convert_audio(source: Path, target: Path, output_format: str) -> dict:
             command = [
                 _program("ffmpeg"), "-nostdin", "-hide_banner", "-loglevel",
                 "error", "-y",
-                "-protocol_whitelist", "file,pipe",
+                # Bound native concurrency inside the existing 512 MiB worker.
+                # FFmpeg 8 can otherwise exhaust thread resources on valid PCM.
+                "-filter_threads", "1",
+                "-protocol_whitelist", "file,pipe", "-threads", "1",
                 *_audio_input_options(source_fd), "-i", pinned_path,
                 "-map", "0:a:0", "-vn", "-sn", "-dn",
                 "-map_metadata", "-1", "-map_chapters", "-1",
                 "-t", str(MAX_DURATION_SECONDS),
                 "-fs", str(MAX_AUDIO_OUTPUT_BYTES),
-                *presets[fmt], str(stage),
+                "-threads", "1", *presets[fmt], str(stage),
             ]
             try:
                 done = subprocess.run(
