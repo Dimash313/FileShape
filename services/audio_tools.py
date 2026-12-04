@@ -178,16 +178,13 @@ def convert_audio(source: Path, target: Path, output_format: str) -> dict:
             command = [
                 _program("ffmpeg"), "-nostdin", "-hide_banner", "-loglevel",
                 "error", "-y",
-                # Bound native concurrency inside the existing 512 MiB worker.
-                # FFmpeg 8 can otherwise exhaust thread resources on valid PCM.
-                "-filter_threads", "1",
-                "-protocol_whitelist", "file,pipe", "-threads", "1",
+                "-protocol_whitelist", "file,pipe",
                 *_audio_input_options(source_fd), "-i", pinned_path,
                 "-map", "0:a:0", "-vn", "-sn", "-dn",
                 "-map_metadata", "-1", "-map_chapters", "-1",
                 "-t", str(MAX_DURATION_SECONDS),
                 "-fs", str(MAX_AUDIO_OUTPUT_BYTES),
-                "-threads", "1", *presets[fmt], str(stage),
+                *presets[fmt], str(stage),
             ]
             try:
                 done = subprocess.run(
@@ -195,6 +192,10 @@ def convert_audio(source: Path, target: Path, output_format: str) -> dict:
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    # glibc per-thread arenas reserve virtual address space.
+                    # Bound allocator arenas for this native child only; keep
+                    # the worker's existing memory, time and file limits.
+                    env={**os.environ, "MALLOC_ARENA_MAX": "1"},
                     timeout=65, check=False, pass_fds=(source_fd,),
                 )
             except subprocess.TimeoutExpired:

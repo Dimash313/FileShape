@@ -82,7 +82,7 @@ def audio():
                            "-map_chapters", "-1", "-t", "600", "-fs", str(44 * 1024**2),
                            "-c:a", "libmp3lame", "-b:a", "128k", stage]
                 if fixed:
-                    # Exact scheduling-only delta used by convert_audio.
+                    # Prior rejected scheduling-only control; not production configuration.
                     input_index = command.index("-i")
                     command[input_index:input_index] = ["-threads", "1"]
                     command[1:1] = ["-filter_threads", "1"]
@@ -103,12 +103,12 @@ def audio():
                 print("AUDIO_PROBE", json.dumps({"limits": mode, "bounded_threads": fixed, "arena_max_one": arena,
                       "returncode": result.returncode, "bytes": Path(stage).stat().st_size,
                       "stderr": diagnostic.replace(folder, "<synthetic>")}), flush=True)
-                if (mode, fixed, arena) == ("all", True, False):
+                if (mode, fixed, arena) == ("all", False, True):
                     candidate_ok = result.returncode == 0 and 0 < Path(stage).stat().st_size <= 44 * 1024**2
         finally:
             os.close(fd)
     if not candidate_ok:
-        raise AssertionError("current bounded-thread native conversion failed")
+        raise AssertionError("current bounded-allocator native conversion failed")
     # This comparison reports evidence, not a waiver: the original signed HTTP
     # test and full mandatory suite run separately and fail normally.
 
