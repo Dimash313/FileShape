@@ -16,23 +16,32 @@ concurrency:
 
 jobs:
   tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.12.16"
           cache: pip
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
+            constraints-linux-py312.txt
       - name: Reject accidentally committed credentials
         run: python tools/secret_scan.py
       - name: Install FFmpeg
         run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
       - name: Install dependencies
-        run: python -m pip install -r requirements-dev.txt
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+          python -m pip freeze
+          ffmpeg -version | head -n 1
+      - name: Synthetic compatibility probe (supported runner)
+        run: |
+          python tools/ci_compatibility_probe.py telemetry compatible
+          python tools/ci_compatibility_probe.py audio
       - name: Compile sources
         run: python -m compileall -q main.py config.py api services tests
       - name: Run tests
@@ -41,7 +50,7 @@ jobs:
         run: docker build --tag fileshape:ci .
 
   miniapp:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
       run:
@@ -50,10 +59,44 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.5"
       - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
+      - name: Capture resolved frontend lock for review
+        run: node -e 'console.log("FILESHAPE_LOCK_JSON=" + JSON.stringify(require("./package-lock.json")))'
       - name: Test background job tracking
         run: npm test
       - name: Typecheck and build Mini App
         run: npm run build
+
+  compatibility-diagnostics:
+    # Deliberate reproduction of the failed runner generation, not a replacement
+    # for the supported full test job. A failed real HTTP regression stays red.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Install identical constrained dependencies and native tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          python -m pip install -r requirements-dev.txt
+          python -m pip check
+          python -m pip freeze
+          ffmpeg -version | head -n 1
+      - name: Compare telemetry API in isolated environment
+        run: |
+          python tools/ci_compatibility_probe.py telemetry compatible
+          python -m venv --system-site-packages "$RUNNER_TEMP/otel-146"
+          "$RUNNER_TEMP/otel-146/bin/python" -m pip install --no-deps opentelemetry-api==1.46.0
+          "$RUNNER_TEMP/otel-146/bin/python" -m pip check
+          "$RUNNER_TEMP/otel-146/bin/python" tools/ci_compatibility_probe.py telemetry incompatible
+      - name: Synthetic MP3 diagnostics with original worker limits
+        run: python tools/ci_compatibility_probe.py audio
+      - name: Original signed HTTP MP3 regression on newer runner
+        env:
+          PYTHONPATH: tests
+        run: python -m unittest -v test_audio_transport_integration.AudioHttpIntegrationTests.test_signed_api_real_mp3_response_and_workspace_lifecycle

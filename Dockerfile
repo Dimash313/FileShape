@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TMPDIR=/tmp
 
 WORKDIR /app
-COPY requirements.txt ./
+COPY requirements.txt constraints-linux-py312.txt ./
 
 # Keep the runtime installation in one layer (also avoids repeated full-tree
 # copies on VFS development daemons). No development data enters the image.
