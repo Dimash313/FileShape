@@ -26,7 +26,7 @@ Core journeys (acceptance scripts, not claimed live tests):
 | ID | Journey | Required outcome |
 | --- | --- | --- |
 | J1 | Bot /start → Tools/category or send file → compatible action → status → result/document or info → Home/next action | Private owner only, actual result/limits, no phantom commands, correct charge or release |
-| J2 | Bot PDF selection/merge or ZIP bundle/extraction | Ordered input, explicit Done/Cancel, safe range/count rejection, complete delivery or honest partial-delivery error and reconciliation |
+| J2 | Bot PDF selection/merge or ZIP bundle/extraction | Ordered input, explicit Done/Cancel, safe range/count rejection, complete delivery or honest partial-delivery error and reconciliation (target, not atomic Telegram delivery) |
 | J3 | Bot audio trim → exact timestamps → bounded MP3 | Validated duration, no overwrite, owner check, delivered result or correct retry guidance |
 | J4 | Mini App Home/Tools → picker → local photo format → download | No conversion upload or server quota, supported browser MIME, accurate download wording and no false device-save claim |
 | J5 | Mini App signed server action → upload → validation → accepted job → status/cancel/retry → result | Stable owner/job identity; no guessed percentages; retry explicitly reselects file; expired result clearly unavailable |
@@ -44,7 +44,7 @@ All byte counts use MiB = 1,048,576 bytes. UI currently says MB/МБ; future cop
 | --- | --- | --- |
 | B | Bot private-chat upload (document/photo/audio/voice), category callback, synchronous handler uses domain port or trim service in thread, info message/document result | Nonempty known file size ≤20 MiB, checked after download; result ≤45 MiB, no follow-up buttons for result >20 MiB. Separate 3-slot bot semaphore; not the HTTP subprocess sandbox. Owner chat/origin/actor checked; API-owned access and reserve/settle bridge. |
 | H | Signed Telegram HTTP POST /api/v1/convert, synchronous JSON or bounded streamed file | 20 MiB upload, 21 MiB multipart ingress budget, 45 MiB result. Suffix + exact allowlist, content validation. New processing membership/entitlement/rate/quota/admission; API owner identity. |
-| A | POST /api/v1/jobs single-file actions (same SUPPORTED allowlist), 202 + owner-scoped status/result/cancel/retry | Same 20/45 MiB; asynchronous, validated idempotency key/fingerprint; retry supplies upload and action again, not guaranteed persisted original bytes. Results temporary; no batch A endpoint. |
+| A | POST /api/v1/jobs single-file actions (same SUPPORTED allowlist), 202 + owner-scoped status/result/cancel/retry | Same 20/45 MiB; asynchronous, validated idempotency key/fingerprint; retry allowed only for failed/cancelled jobs, supplies upload/action again with idempotency key, not guaranteed persisted original bytes. Results temporary; no batch A endpoint. Mini App session history retains at most 12 rows and up to four recent blobs (≤20 MiB each, ≤35 MiB total), not persistent storage; download object URL is revoked after 60 s. |
 | HB | Dedicated HTTP synchronous batch endpoints, multipart uploads | 20 MiB aggregate (21 MiB framing budget), 45 MiB result; same new-job authorization/accounting and worker limits; no generic batch action or background parity. |
 | M | Mini App visible server controls | Single server actions use A, PDF inspect uses H; image batch uses HB /api/v1/images/pdf. Client 20 MiB per file/aggregate image batch and type hints are UX preflight, not security. Signed initData required for server work. |
 | L | Mini App browser-only image conversion | MIME JPEG/PNG/WebP, nonempty ≤20 MiB, 24,000,000 decoded pixels checked after bitmap creation; browser canvas/output MIME check. No server admission/quota/ownership check for L; no conversion upload. Local output does not have HTTP 45 MiB guarantee. Browser decoder/animation behavior and memory pressure require separate acceptance. |
@@ -58,7 +58,7 @@ Notation: cells list actual paths, not guessed format combinations; I/DO/D/P def
 
 ### 4.1 PDF and documents
 
-Source [PDF](../../services/pdf_tools.py), [PDF port](../../services/pdf_module.py), [document](../../services/document_tools.py), [document port](../../services/document_module.py); common PDF limits: nonencrypted 1–250 pages, selections ≤150 unique pages, HTTP page field ≤90 chars, remove cannot delete all pages. Docx ZIP container ≤300 entries, ≤40 MiB unpacked, ≤20 MiB/member; tables ≤200, rows ≤5000, cells ≤20000, ≤64 cells/row, vertical merge ≤128 rows, nesting ≤8. TXT UTF-8 ≤2 MiB, ≤700000 characters, ≤5000 lines; reject malformed/unsupported inputs. Layout preservation is not promised.
+Source [PDF](../../services/pdf_tools.py), [PDF port](../../services/pdf_module.py), [document](../../services/document_tools.py), [document port](../../services/document_module.py); common PDF limits: nonencrypted 1–250 pages, selections ≤150 unique pages, page selection syntax ≤90 chars (domain and HTTP), deduplicated in requested order; remove cannot delete all pages. Docx ZIP container ≤300 entries, ≤40 MiB unpacked, ≤20 MiB/member; tables ≤200, rows ≤5000, cells ≤20000, ≤64 cells/row, vertical merge ≤128 rows, nesting ≤8. TXT UTF-8 ≤2 MiB, ≤700000 characters, ≤5000 lines; reject malformed/unsupported inputs. Layout preservation is not promised.
 
 | Operation / input → output | Bot | HTTP | Mini App | Launch | Regression evidence (under tests/) |
 | --- | --- | --- | --- | --- | --- |
@@ -105,7 +105,7 @@ Source [audio tools](../../services/audio_tools.py), [trim](../../services/audio
 
 ### 4.4 Archives
 
-Source [archive tools](../../services/archive_tools.py), [archive port](../../services/archive_module.py). ZIP reader ≤100 entries, ≤50 MiB total uncompressed, ≤20 MiB per member, compression-ratio ceiling 200 per reader logic, reject unsafe paths, links, unsupported/encrypted members; list returns count/bytes and at most first 15 names. Extraction 1–10 files, flat indexed safe names, actual bytes/CRC checked, stage and rollback. Creation 2–5 inputs, normalized/de-duplicated flat names, source byte preservation/order, writer verifies reader compatibility (safe fallback to stored for high-ratio output); arbitrary extension does not mean arbitrary extraction execution.
+Source [archive tools](../../services/archive_tools.py), [archive port](../../services/archive_module.py). ZIP reader ≤100 entries, ≤50 MiB total uncompressed, ≤20 MiB per member, compression ratio >200 rejected for members >128 KiB (denominator max(1, compressed bytes)), reject unsafe paths, links, unsupported/encrypted members; supported reader compression methods STORED/DEFLATED/BZIP2/LZMA; list returns count/bytes and at most first 15 names. Extraction 1–10 files, flat indexed safe names, actual bytes/CRC checked, stage and rollback. Creation 2–5 inputs, normalized/de-duplicated flat names, source byte preservation/order, writer verifies reader compatibility (safe fallback to stored for high-ratio output); arbitrary extension does not mean arbitrary extraction execution.
 
 | Operation / input → output | Bot | HTTP | Mini App | Launch | Regression evidence |
 | --- | --- | --- | --- | --- | --- |
