@@ -1,3 +1,4 @@
+-c constraints-linux-py312.txt
 aiogram>=3.13,<4
 python-dotenv>=1.2,<2
 pypdf>=5,<7
