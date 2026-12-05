@@ -1,0 +1,850 @@
+{
+  "icon_count": 56,
+  "unique_ids": true,
+  "unique_geometry_strings": true,
+  "raster_render_count": 448,
+  "sprite_xml_valid": true,
+  "icons": [
+    {
+      "id": "fu-file",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-file-text",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-file-pdf",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-file-image",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-file-table",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-file-code",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-file-archive",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-folder",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-convert",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-compress",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-expand",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-merge",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-split",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-rotate",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-crop",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-reorder",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-upload",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-download",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-share",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-link",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-copy",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-cloud",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-refresh",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-external",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-home",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-tools",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-history",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-settings",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-menu",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-search",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-chevron-left",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-chevron-right",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-plus",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-close",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-more",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-filter",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-sort",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-edit",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-trash",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-checklist",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-check-circle",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-error",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-warning",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-info",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-clock",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-processing",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-lock",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-shield",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-preview",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-grid",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-list",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-star",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-help",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-globe",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-sun",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    },
+    {
+      "id": "fu-moon",
+      "svg_valid": true,
+      "raster_sizes": [
+        16,
+        24,
+        32,
+        48
+      ],
+      "colors": [
+        "white",
+        "black"
+      ],
+      "no_canvas_edge_pixels": true
+    }
+  ],
+  "limits": "Raster bounds and XML checks only; no real-device or perceptual accessibility testing."
+}

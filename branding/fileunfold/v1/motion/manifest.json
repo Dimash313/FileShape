@@ -1,0 +1,132 @@
+[
+  {
+    "id": "logo",
+    "name": "Unfold Reveal",
+    "descriptionRu": "Раскрытие фирменного знака",
+    "triggerRu": "Брендовый вход, один раз",
+    "demoDuration": "600",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "upload",
+    "name": "Upload Lift",
+    "descriptionRu": "Появление файла",
+    "triggerRu": "После выбора файла",
+    "demoDuration": "260",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "convert",
+    "name": "Convert Shift",
+    "descriptionRu": "Преобразование формата",
+    "triggerRu": "Демонстрация операции",
+    "demoDuration": "260",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "compress",
+    "name": "Compress In",
+    "descriptionRu": "Сжатие",
+    "triggerRu": "Демонстрация операции",
+    "demoDuration": "260",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "merge",
+    "name": "Merge Together",
+    "descriptionRu": "Объединение",
+    "triggerRu": "Демонстрация операции",
+    "demoDuration": "260",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "split",
+    "name": "Split Apart",
+    "descriptionRu": "Разделение",
+    "triggerRu": "Демонстрация операции",
+    "demoDuration": "260",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "processing",
+    "name": "Unfold Processing",
+    "descriptionRu": "Обработка без процента",
+    "triggerRu": "Только при активной задаче",
+    "demoDuration": "1000 × 3",
+    "class": "fu-motion-play",
+    "loop": true,
+    "demoOnly": false
+  },
+  {
+    "id": "progress",
+    "name": "Progress Update",
+    "descriptionRu": "Измеримый прогресс",
+    "triggerRu": "Только подтверждённый прогресс",
+    "demoDuration": "180",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": true
+  },
+  {
+    "id": "success",
+    "name": "Success Settle",
+    "descriptionRu": "Операция завершена",
+    "triggerRu": "После подтверждения результата",
+    "demoDuration": "260",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "error",
+    "name": "Error Reveal",
+    "descriptionRu": "Ошибка операции",
+    "triggerRu": "После подтверждения ошибки",
+    "demoDuration": "180",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "download",
+    "name": "Download Drop",
+    "descriptionRu": "Получение файла",
+    "triggerRu": "После доступности результата",
+    "demoDuration": "260",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "panel",
+    "name": "Panel Enter",
+    "descriptionRu": "Появление панели",
+    "triggerRu": "Открытие нового блока",
+    "demoDuration": "180",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  },
+  {
+    "id": "press",
+    "name": "Control Press",
+    "descriptionRu": "Отклик кнопки",
+    "triggerRu": "При нажатии",
+    "demoDuration": "120",
+    "class": "fu-motion-play",
+    "loop": false,
+    "demoOnly": false
+  }
+]
