@@ -27,6 +27,22 @@ def read_regular_file(path: Path) -> bytes:
     return path.read_bytes()
 
 
+def read_approved_handoff(root: Path) -> dict[str, bytes]:
+    docs = root / "docs"
+    brand = docs / "brand"
+    for directory in (docs, brand):
+        if not stat.S_ISDIR(directory.lstat().st_mode):
+            raise ValueError(f"Expected a real directory: {directory}")
+
+    approved = {}
+    for name, digest in HANDOFF_HASHES.items():
+        data = read_regular_file(brand / name)
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"Brand control file SHA-256 mismatch: {name!r}")
+        approved[name] = data
+    return approved
+
+
 def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result = {}
     for key, value in pairs:
@@ -95,10 +111,48 @@ class ApprovedBrandTests(unittest.TestCase):
         self.assertEqual(verify_brand(fileunfold / "v1", APPROVED_MANIFEST_SHA256), 187)
 
     def test_original_handoff_files_match_approved_bytes(self):
-        for name, digest in HANDOFF_HASHES.items():
-            with self.subTest(name=name):
-                data = read_regular_file(REPO_ROOT / "docs" / "brand" / name)
-                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
+        read_approved_handoff(REPO_ROOT)
+
+
+class HandoffPathTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.checkout = self.temporary / "checkout"
+        self.docs = self.checkout / "docs"
+        self.brand = self.docs / "brand"
+        self.brand.mkdir(parents=True)
+        for name, data in read_approved_handoff(REPO_ROOT).items():
+            (self.brand / name).write_bytes(data)
+
+    def replace_with_symlink(self, path: Path):
+        is_directory = path.is_dir()
+        matching_target = path.rename(self.temporary / "matching-target")
+        path.symlink_to(matching_target, target_is_directory=is_directory)
+
+    def test_accepts_approved_bytes_at_normal_paths(self):
+        read_approved_handoff(self.checkout)
+
+    def test_rejects_symlinked_docs(self):
+        self.replace_with_symlink(self.docs)
+        with self.assertRaisesRegex(ValueError, f"Expected a real directory: {re.escape(str(self.docs))}$"):
+            read_approved_handoff(self.checkout)
+
+    def test_rejects_symlinked_brand_directory(self):
+        self.replace_with_symlink(self.brand)
+        with self.assertRaisesRegex(ValueError, f"Expected a real directory: {re.escape(str(self.brand))}$"):
+            read_approved_handoff(self.checkout)
+
+    def test_rejects_symlinked_handoff_file(self):
+        handoff = self.brand / "HANDOFF.md"
+        self.replace_with_symlink(handoff)
+        with self.assertRaisesRegex(ValueError, f"Expected a regular file: {re.escape(str(handoff))}$"):
+            read_approved_handoff(self.checkout)
+
+    def test_rejects_symlinked_original_verifier(self):
+        verifier = self.brand / "verify_brand.py"
+        self.replace_with_symlink(verifier)
+        with self.assertRaisesRegex(ValueError, f"Expected a regular file: {re.escape(str(verifier))}$"):
+            read_approved_handoff(self.checkout)
 
 
 class BrandIntegrityNegativeTests(unittest.TestCase):
