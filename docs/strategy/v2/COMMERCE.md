@@ -1,0 +1,58 @@
+# Commercial Model V2 and Unified Billing
+
+## Commercial model
+
+**Current V1**. Free 10/day, Pro 100/day at 149 XTR/30 days, Extra 10/19 Stars and Extra 30/49 Stars with approved non-expiry semantics. The server enforces existing quotas and purchase state remains disabled. Some grants exist as trusted ledger primitives. #69 is a historical draft, and no production entitlement is inferred from it. [Business Foundation §2](../../product/BUSINESS_FOUNDATION.md#2-approved-tariffs-and-actual-accounting) · [BASE ledger](../../../api/usage_ledger.py) · [Read-only usage](../../../api/server.py#L861-L884)
+
+**Owner planning targets**, total term prices, not checkout offers. RUB and USD are different regional price books established after billing eligibility. Locale alone never selects billing jurisdiction. Verify which countries, currencies, terms, refund/disclosure and renewal rules an approved operator can legally support. [Pricing V3](https://github.com/Dimash313/FileShape/issues/266#issuecomment-7438973808) · [Telegram Commerce V1](https://github.com/Dimash313/FileShape/issues/266#issuecomment-7439403890)
+
+| Web offer | Term | RUB book | USD book | Eligible per-file planning ceiling |
+| --- | --- | --- | --- | --- |
+| Free | none | 0 | 0 | 1.5 GB, tool/resource constraints apply |
+| Pro | 1 month | 1,099 | 14.99 | 12 GB, eligible tools only |
+| Pro | 3 months | 2,999 | 39.99 | same |
+| Pro | 6 months | 4,999 | 64.99 | same |
+| Pro | 12 months | 7,999 | 99.99 | same |
+| Business, deferred | monthly / annual reference | unapproved | 29.99 / 199.99 | 24 GB target, later scope |
+
+| Telegram account/surface | Free owner target | Pro owner target |
+| --- | --- | --- |
+| Price and duration | 0 XTR | 199 XTR / 30 days |
+| Bot eligible input per file and batch count | 20 MB, 5 files | 250 MB, 30 files |
+| Concurrent cloud jobs across the Telegram scope | 1 | 2 |
+| Preliminary monthly resource allowances | 10 CPU-min, 500 MB egress | 120 CPU-min, 5 GB egress |
+| Queue and scope | standard, basic tools/batch | weighted priority candidate, expanded tools/batch |
+| Local Mini App | device-adaptive, no commercial operation counter | same |
+| Partner promotion | optional Free-only ParallelVPN mention after policy/consent approval | absent |
+
+Use decimal MB/GB for the V2 table proposal and enforce exact bytes. Standard Bot API docs show 20 MB download using getFile, 50 MB uploads for relevant send methods, and Local Bot API Server allows downloads without a documented size cap and uploads up to 2,000 MB. App/project caps apply independently, including output, aggregate and decompressed bytes. 250 MB requires validated Local Bot API, routing/retention and observed device/service constraints. Preserve local/cloud choice, clear admission costs/resource reset, accessible exhaustion states and no general daily commercial operation counter. Local or another lower-cost path may be offered only when verified. Rate limits for abuse remain. [Telegram Bot API](https://core.telegram.org/bots/api) · [Limits](LIMITS.md)
+
+## Unified billing
+
+**Proposal.** A single account and append-only entitlement ledger with owner-scoped reads and versioned SKU grants. Web Pro is a Web grant and Telegram Pro applies to the Telegram Bot/Mini App scope. Future native Mobile, Universal, Business, team and third-party usage prices/semantics are deferred. Catalog describes SKU, scope, currency, tax basis, exact term, provider, compatibility with existing rights and policy version. Internal identities are distinct from Telegram IDs, email and provider charge IDs. The entitlement resolver returns grants with origin, scope, effective dates, rights and remaining resources; authentication or linked identity alone cannot broaden a purchase. Admin sees redacted workflows with attributed approvals and least privilege. No cross-project account, billing, rights or subsidy sharing. [Owner commerce decision](https://github.com/Dimash313/FileShape/issues/266#issuecomment-7439403890)
+
+**Identity boundaries.** Independent Web authentication and recovery are required even if Telegram is never used. Compare proven email verification/passkey approaches in separate review. Bind link/unlink to recent authentication on both sides, one-use expiring challenge and audience, explicit informed consent and unique provider subject. Treat verified Telegram initData and scoped Bot HMAC as independent transport claims. Prove protection from CSRF, login replay, leaked/reused link, account squatting, stolen session, recycled email and pre-linked subject. Sessions are rotate/revoke capable and grants remain intact through a verified identity recovery. No account merge by shared nickname/email/username. Short-lived anonymous owner capabilities for Free jobs use entropy, bounded TTL, no cross-surface recovery and no hidden link. An ambiguous claim enters manual support with blinded proof and no inherited foreign access. [Threats and migration](ARCHITECTURE.md)
+
+| Lifecycle stage | Proposed transition and required evidence |
+| --- | --- |
+| Offer and admission | Read current owner, eligibility, paid-scope overlap, amount/currency, term, refund and renewal terms. Serve a versioned immutable quote. Voluntary consent and regional disclosures precede provider intent. Invalid, unavailable or unknown readiness yields explicit disabled state. |
+| Order/precheckout | Server-generated expiring order bound to quote, principal, surface and idempotency key. Serialize overlap checks and verify origin, eligibility, expected XTR integer/fiat minor units and amount. Precheckout validates fulfillment without granting. First deployment proves disablement across entry points. |
+| Verified payment | Check signatures or trusted Telegram update, use provider namespace + event and charge IDs, match durable order and authoritative amount/currency/owner. Inbox persists event before acknowledgement. Registration, optimistic client callback and order acceptance have no grant authority. |
+| Fulfillment and usage | Single transaction writes verified receipt, origin-tagged grant, end date, reconciliation record and outbox. Same event or matching order replay returns existing state. Usage reservations carry grant/policy version and appropriate source allocation. Unknown legacy source retains a distinct historical classification. |
+| Expiry and renewal | Gate by authoritative time window and provider term. Show renewal method and amount before consent. Default proposal is explicit nonauto-renewal unless alternative terms receive legal and owner approval. Confirm provider capabilities and calendar term rules. In-flight work settles against the governing reservation. |
+| Refund/reversal | Authenticate provider reversal and dedupe by origin plus event. Refund only validated eligible receipt, make revocation or balance adjustments against same origin with immutable audit and bounded manual queue. Partial/used/refund policy requires owner/legal approval. Reject retroactive negative balances or unrelated grant revocations. For Stars verify supported refund and customer support workflow. |
+| Reconciliation and support | Ordered bounded receipt/reversal/balance scan with high-water mark and repeatable reconciliation. Unknown event, identity/amount mismatch or incomplete scan pauses checkout, preserves existing owned evidence and routes to durable support. Version reports and count resolved/unresolved/duplicate/replayed events. Redact stored payment data and publish minimal support access with localized terms. |
+
+### Overlap and acquired-right migration
+
+On the same scope and time interval, block overlapping new charge, display existing dates and offer an explicit later start or a separately approved net upgrade quote. Serialize concurrent purchases across providers and revalidate at precheckout and receipt. A late duplicate payment may arrive even after prevention. Quarantine the second receipt, preserve the original right, reconcile and process lawful refund/support. A Web/Telegram disjoint grant may coexist if both are explicitly disclosed. An eventual Universal offer must resolve each overlap with clear accounting, original-grant continuity and explicit consent first. No silent renewal, forced upgrade, higher charge, pack reset or forced link.
+
+Preserve historical entitlement, expiry, origin, day windows, non-expiring pack rights and reservations ledger by ledger. Shadow compare V1 and V2 entitlements at boundaries, including migrated paid, promotional and origin-unknown grants. Use snapshots/ordered deltas and propose audited bridge or grandfather rights preserving full acquired utility until expiry/consumption. No fabricated allocation of unknown legacy pack origins. Backout stops new sales, reconciles approved orders, protects active rights, can roll back promotion and UI independently, and avoids dropping post-cutover receipts. Gate on 100% verified overlap/replay/refund/late-event fixtures, no duplicate charge/grant, correct cancellation and actual provider sandbox evidence before a separate release decision. [V1 pack settlement and obligations](../../product/BUSINESS_FOUNDATION.md#21-pack-attribution-and-settlement-finding-001) · [Versioned contract delta](MIGRATION.md#contract-deltas)
+
+### Platform and operator evidence, 2026-12-05
+
+- **Telegram.** Digital purchases inside bots/Mini Apps use XTR exclusively, including when independent Web checkout exists. Verify signed updates/precheckout deadline, charge uniqueness, eligible recurring terms if proposed, /paysupport, prompt response and refund method. User-facing Stars purchase cost varies and differs from developer reward. Telegram publishes an indicative developer reward, a holding period of up to 21 days, and Fragment region limitations. BNPL, speculative treasury and paid placement are outside this plan. Actual lawful operator/age, payout/availability, rules on eligible users, sanctions, tax, secure custody and provider terms are blocked pending qualified review of contracted jurisdiction and Fragment terms. Optional recommendations cannot bypass platform rules. [Stars payments](https://core.telegram.org/bots/payments-stars) · [Developer terms](https://telegram.org/tos/bot-developers) · [Telegram terms](https://telegram.org/tos/en) · [Fragment terms](https://fragment.com/terms)
+- **Standalone Web.** Processor pricing varies by region and type. The reviewed Stripe agreement has minimum-age and legal representative provisions. The entity/jurisdiction and approved adult representation where required, payout, language, RUB/USD acceptance, tax, refunds, sanctions and financial eligibility remain open. No provider selected. Keep Web free and independent of Telegram. [Example provider agreement](https://stripe.com/legal/ssa) · [Reviewed regional price page](https://stripe.com/en-es/pricing)
+- **Native stores, deferred.** Apple 3.1.1 and Google Play's Payments policy govern in-app digital purchases, with storefront-specific exceptions or programmes. Verify current restrictions by region before specifying a mobile SKU or payment links. Native platform fees, operator enrollment eligibility and app-store compliance have no approved assumptions for launch. [Apple Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) · [Google Play Payments](https://support.google.com/googleplay/android-developer/answer/9858738)
+
+Any tests involving provider events use mocks or separately approved sandbox fixtures with no real account/payment activity in this cycle. Legal, tax, allowlist, entity, corporate/payee eligibility and age requirements require accountable owner and qualified review before activation. [Open decisions](MIGRATION.md#owner-decision-register)
