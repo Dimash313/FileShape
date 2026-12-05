@@ -15,17 +15,24 @@ Sources for resource ceilings: [HTTP](../../../api/server.py#L65-L119) · [Worke
 
 | Operation and accepted directions | Merged surfaces | Additional active bounds and behavior |
 | --- | --- | --- |
-| PDF info, first-page extract, rotate 90°, extract selection, remove selection | B/H/A/M; M inspect uses H, other controls use A | Non-encrypted 1–250 pages, selection ≤150 unique ordered pages, ≤90-char spec, removal leaves at least one page. Info returns metadata. [PDF](../../../services/pdf_tools.py) |
+| PDF info | B/H/A/M; M inspect uses H, a submitted action uses A | Non-encrypted 1–250 pages, returns page count. [PDF](../../../services/pdf_tools.py) |
+| PDF first-page extract | B/H/A/M; M uses A | Non-encrypted 1–250 pages, one result page. [PDF](../../../services/pdf_tools.py) |
+| PDF rotate 90° | B/H/A/M; M uses A | Non-encrypted 1–250 pages, rotate the document. [PDF](../../../services/pdf_tools.py) |
+| PDF extract selection | B/H/A/M; M uses A | Non-encrypted 1–250 pages, selection ≤150 unique ordered pages, ≤90-char spec. [PDF](../../../services/pdf_tools.py) |
+| PDF remove selection | B/H/A/M; M uses A | Same pages/selection bounds as extract, result retains at least one page. [PDF](../../../services/pdf_tools.py) |
 | Ordered PDF merge | B/HB; M absent | 2–5 PDFs, ≤250 aggregate pages, per-file 20 MiB and transport aggregate 60/20 MiB B/HB. [PDF](../../../services/pdf_tools.py) · [HTTP](../../../api/server.py#L1116) |
 | DOCX info and DOCX→TXT | B/H/A/M | ≤300 ZIP entries, ≤40 MiB expanded, ≤20 MiB/member, ≤200 tables, ≤5,000 rows, ≤20,000 cells, ≤64 cells/row, merge span ≤128 and nesting ≤8. Output is plain text. [Documents](../../../services/document_tools.py) |
 | TXT info and TXT→DOCX | B/H/A/M | UTF-8 optional BOM, ≤2 MiB, ≤700,000 chars, no NUL, ≤5,000 LF today. Logical line and paragraph semantics remain TXT-001. [Documents](../../../services/document_tools.py) |
 | JPEG/PNG/WebP → JPEG, PNG or WebP (three actions) | B/H/A/L; no M server buttons for these three results | Decode real single-frame JPEG/PNG/WebP server-side, ≤35M decoded pixels. Browser L effective 24M and local output MIME. GIF absent. [Image](../../../services/image_tools.py) |
 | Image → single PDF and image compress → WebP | B/H/A/M | Same actual formats/35M. [Image](../../../services/image_tools.py) |
 | Ordered image batch → PDF | HB/M, unavailable in B | 2–8 JPEG/PNG/WebP, ≤22M pixels and ≤20 MiB aggregate. [Batch](../../../services/image_bundle.py) |
-| Audio info, → MP3, → OGG, → WAV | B/H/A/M | Genuine self-contained audio, suffix MP3/WAV/OGG/OGA/M4A/FLAC, no video stream, ≤600 s. Converter 20 MiB in/44 MiB out; probe domain 50 MiB but public transport 20. MP3 128 kb/s, Opus 64 kb/s/48 kHz, WAV 16 kHz mono s16le. [Audio](../../../services/audio_tools.py) |
+| Audio info | B/H/A/M | Genuine self-contained audio, suffix MP3/WAV/OGG/OGA/M4A/FLAC, no video stream, ≤600 s. Probe domain 50 MiB, effective transport 20 MiB. [Audio](../../../services/audio_tools.py) |
+| Convert audio → MP3, → OGG or → WAV | B/H/A/M | Same formats/duration, separate output actions share 20 MiB in/44 MiB out. MP3 128 kb/s, Opus 64 kb/s/48 kHz, WAV 16 kHz mono s16le. [Audio](../../../services/audio_tools.py) |
 | Audio trim → MP3 | B | Same family, ≤600 s, 20/44 MiB in/out, ≤40-char bounded timestamp range, 128 kb/s. [Trim](../../../services/audio_trim.py) |
-| Ordered audio join and MP4/MOV audio extraction → MP3 | D, no public surface | Join 2–5, 20 MiB each, 50 MiB aggregate, ≤600 s aggregate. Video ≤50 MiB verified container/≤600 s. Both ≤44 MiB and 128 kb/s 48 kHz stereo. [Join](../../../services/audio_join.py) · [Video](../../../services/video_audio.py) |
-| ZIP list, ZIP extract | List B/H/A/M; extract B only | ≤100 entries, ≤50 MiB expanded aggregate and ≤20 MiB/member, ratio >200 rejected above 128 KiB, supported STORED/DEFLATED/BZIP2/LZMA readers. List ≤15 names, extract 1–10 safe flat outputs, verify actual bytes and CRC. Telegram delivery is sequential and may be partial. [Archive](../../../services/archive_tools.py) |
+| Ordered audio join → MP3 | D, no public surface | 2–5 files, 20 MiB each, 50 MiB aggregate, ≤600 s aggregate, ≤44 MiB output, 128 kb/s 48 kHz stereo. [Join](../../../services/audio_join.py) |
+| MP4/MOV audio extraction → MP3 | D, no public surface | ≤50 MiB genuine video container, ≤600 s, first audio stream, ≤44 MiB output, 128 kb/s 48 kHz stereo. [Video](../../../services/video_audio.py) |
+| ZIP list | B/H/A/M | ≤100 entries, ≤50 MiB expanded aggregate and ≤20 MiB/member, ratio >200 rejected above 128 KiB, supported STORED/DEFLATED/BZIP2/LZMA readers. Lists ≤15 names. [Archive](../../../services/archive_tools.py) |
+| ZIP extract | B only | Same reader restrictions, 1–10 safe flat outputs, verify actual bytes and CRC. Telegram delivery is sequential and may be partial. [Archive](../../../services/archive_tools.py) |
 | Ordered opaque files → ZIP | B/HB, M absent | 2–5 regular accepted inputs, each ≤20 MiB, aggregate 50/20 MiB by B/HB. Produced archive respects reader budgets and safe normalized names. [Archive](../../../services/archive_tools.py) |
 | Video → GIF and MP3 metadata editor | Draft #232 and #90, absent at BASE | Track as evidence-required proposals. Actual GIF image conversion is absent too. [#232](https://github.com/Dimash313/FileShape/pull/232) · [#90](https://github.com/Dimash313/FileShape/pull/90) |
 | Capability, session, usage, queue and job controls | H/A support endpoints and exposed M views, B bridges/profile as specified in V1 | Capability descriptor public and static, ownership for job/result/retry/cancel, signed identity for server usage/session, retry requires reupload, results expire. Existing owner campaign/channel controls are restricted. Stars checkout disabled. [HTTP](../../../api/server.py) · [Job refs](../../../miniapp/src/jobRefs.ts) |
@@ -38,7 +45,9 @@ Numbers below are **hard candidates for isolated qualification**, not shipped li
 | --- | --- | --- | --- | --- |
 | PDF info PDF→JSON | 50/50/0.064 | 250/250/0.064 | S, 250/500 pages, unencrypted | W/M/B |
 | PDF first PDF→PDF | 200/200/100 | 1500/1500/600 | D, 250/500 incoming pages, exactly 1 output page | W/M/B |
-| PDF rotate 90°/remove/reorder, PDF→PDF | 200/200/250 | 1500/1500/1800 | D, 250/500 pages, ≤150/300 specified pages, 90-char legacy spec cap where applicable. Removal retains ≥1 page. Reorder requires full permutation of existing pages. | W/M/B except reorder proposal W/M |
+| PDF rotate 90°, PDF→PDF | 200/200/250 | 1500/1500/1800 | D, 250/500 pages, all pages rotated and kept in position | W/M/B |
+| PDF remove selection | 200/200/250 | 1500/1500/1800 | D, 250/500 pages, ≤150/300 specified pages, 90-char legacy spec cap where applicable, at least one output page | W/M/B |
+| PDF reorder | 200/200/250 | 1500/1500/1800 | D, 250/500 pages, full permutation of existing pages | W/M proposal |
 | PDF extract selection | 200/200/250 | 1500/1500/1800 | D, 250/500 incoming pages and ≤150/300 unique selected pages in requested order | W/M/B |
 | PDF split selected ranges | 200/200/250 | 1500/1500/1800 | D, 250/500 incoming and cumulative output pages, ≤10/30 nonoverlapping ranges and outputs | W/M proposal |
 | PDF merge ordered | 200/300/350 | 2000/5000/5500 | D, 2–5/2–20 files, ≤250/1,000 aggregate pages | W/M/B, B legacy constraints preserved |
@@ -62,7 +71,11 @@ Numbers below are **hard candidates for isolated qualification**, not shipped li
 | Audio conversion → MP3, OGG or WAV | 100/100/180 | 1000/1000/2000 | M, separate codec IDs with shared admission. Only audited presets below. | W/M/B |
 | Audio trim → MP3 | 100/100/180 | 1000/1000/2000 | M, 0 ≤ start < end ≤ duration, integer seconds, ≤40-char range text | W/M proposal and B |
 | Ordered join → MP3 | 100/150/180 | 1000/1500/2000 | M, 2–5/2–10 files, ≤600/3600 s total duration | W/M proposals, B blocked pending native selection and settlement proof |
-| Audio gain/silence/speed/split/mono/custom bitrate | 100/100/150 | 1000/1000/1500 | M, per-action allowed parameters and outputs below | W/M blocked pending codec/CPU/fidelity qualification by domain/SEC |
+| Audio gain or fixed mono downmix | 100/100/150 | 1000/1000/1500 | M, independent IDs, one fixed output preset, integer gain or fixed downmix bounds below | W/M blocked pending codec/CPU/fidelity qualification by domain/SEC |
+| Audio silence removal | 100/100/150 | 1000/1000/1500 | M, threshold/interval bounds below, reject empty output | W/M same media qualification |
+| Audio speed | 100/100/150 | 1000/1000/1500 | M, finite speed values below, duration cap applies again at output | W/M same media qualification |
+| Audio split | 100/100/150 | 1000/1000/1500 | M, 1–10 output tracks, per-output ≤150/1500 MB and shared aggregate cap, ordered bounded ranges below | W/M same media qualification |
+| Audio custom bitrate → MP3 | 100/100/150 | 1000/1000/1500 | M, four finite rates below, one validated MPEG output | W/M same media qualification |
 | MP3 metadata edit, stream copy | 100/100/101 | 1000/1000/1001 | M, ≤8 text fields, each ≤256 Unicode scalars and ≤1,024 UTF-8 bytes, total metadata ≤16 KiB, no embedded art or executable payloads | W/M blocked pending metadata review by domain/SEC and owner |
 | MP4/MOV → MP3 | 100/100/150 | 2000/2000/1000 | M, first audio stream, ≤600/3600 s, video packet track skipped. Abort if needed decoder would decode video, dedicated probe budget ≤12 s. | W/M proposal, domain only at BASE |
 | MP4/MOV → bounded MP4 video | 100/100/200 | 2000/2000/3000 | M, ≤120/600 s, ≤1920×1080/3840×2160, ≤30 fps output, ≤3,600/18,000 input and output decoded video frames each; ≤8G/150G pixels each direction | W/M blocked pending codec/fps/fidelity and safety qualification by domain/SEC |
