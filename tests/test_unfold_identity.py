@@ -2,6 +2,7 @@
 
 import ast
 from contextlib import closing
+import copy
 from dataclasses import asdict
 import hashlib
 import hmac
@@ -29,6 +30,7 @@ from unfold_identity import (
     IdentityContractError,
     IdentityScope,
     LegacyOwnerOutOfRange,
+    LegacyTelegramOwner,
     SubjectBinding,
     Transport,
     VerifiedExternalSubject,
@@ -314,6 +316,252 @@ class PrincipalAndBindingTests(unittest.TestCase):
             with self.assertRaises(TypeError):
                 asdict(record)
         self.assertNotIn(self.account.value, repr(self.account))
+
+
+class InitializationIntegrityTests(unittest.TestCase):
+    def setUp(self):
+        self.account = AccountRef(OPAQUE_ID)
+        self.session = AccountSessionRef(OPAQUE_ID)
+        self.subject = ExternalSubjectRef("issuer-a", "synthetic-a")
+        self.other = ExternalSubjectRef("issuer-b", "synthetic-b")
+        self.verified = VerifiedExternalSubject.from_trusted_verifier(self.subject, Transport.WEB)
+        self.match = SubjectBinding(self.subject, self.account, BindingState.ACTIVE)
+        self.foreign = SubjectBinding(self.other, AccountRef(OTHER_ID), BindingState.ACTIVE)
+
+    def test_verified_subject_alias_cannot_redirect_resolution(self):
+        keys = {self.subject: self.match}
+        before = hash(self.subject)
+        self.assertIsNone(resolve_account_reference(self.verified, (self.foreign,)))
+        for namespace, subject in (("issuer-b", "synthetic-b"), ("issuer-a", "bad subject")):
+            with self.subTest(namespace=namespace, subject=subject):
+                with self.assertRaises(IdentityContractError):
+                    self.subject.__init__(namespace, subject)
+                self.assertIs(self.verified.reference, self.subject)
+                self.assertEqual(hash(self.subject), before)
+                self.assertIs(keys[ExternalSubjectRef("issuer-a", "synthetic-a")], self.match)
+                self.assertIsNone(resolve_account_reference(self.verified, (self.foreign,)))
+                self.assertIs(resolve_account_reference(self.verified, (self.match,)), self.account)
+
+    def test_failed_verified_provenance_cannot_rewrite_assertion(self):
+        assertions = {self.verified}
+        for origin in (None, object()):
+            with self.subTest(origin=origin), self.assertRaises(IdentityContractError):
+                self.verified.__init__(self.other, Transport.IOS, origin)
+        self.assertIs(self.verified.reference, self.subject)
+        self.assertIs(self.verified.transport, Transport.WEB)
+        self.assertIn(VerifiedExternalSubject.from_trusted_verifier(self.subject, Transport.WEB), assertions)
+        self.assertIsNone(resolve_account_reference(self.verified, (self.foreign,)))
+        self.assertIs(resolve_account_reference(self.verified, (self.match,)), self.account)
+
+    def test_reinitialization_rejects_even_valid_trusted_inputs(self):
+        with patch.object(VerifiedExternalSubject, "__init__", autospec=True,
+                          side_effect=VerifiedExternalSubject.__init__) as initializer:
+            replacement = VerifiedExternalSubject.from_trusted_verifier(self.other, Transport.IOS)
+            verified_args = initializer.call_args.args[1:]
+        self.assertIs(replacement.reference, self.other)
+        with self.assertRaises(IdentityContractError):
+            self.verified.__init__(*verified_args)
+        self.assertIs(self.verified.reference, self.subject)
+        self.assertIs(self.verified.transport, Transport.WEB)
+        self.assertIsNone(resolve_account_reference(self.verified, (self.foreign,)))
+
+        context = AuthenticatedAccount.from_trusted_session(self.account, self.session, Transport.WEB)
+        with patch.object(AuthenticatedAccount, "__init__", autospec=True,
+                          side_effect=AuthenticatedAccount.__init__) as initializer:
+            replacement = AuthenticatedAccount.from_trusted_session(
+                AccountRef(OTHER_ID), AccountSessionRef(OTHER_ID), Transport.IOS
+            )
+            account_args = initializer.call_args.args[1:]
+        self.assertEqual(replacement.account, AccountRef(OTHER_ID))
+        with self.assertRaises(IdentityContractError):
+            context.__init__(*account_args)
+        self.assertIs(context.account, self.account)
+        self.assertIs(context.session, self.session)
+        self.assertIs(context.transport, Transport.WEB)
+
+    def test_legacy_owner_and_telegram_assertion_keep_owner_and_lane(self):
+        owner = read_verified_telegram_owner(MAX_SQLITE_OWNER, transport=Transport.TELEGRAM_BOT)
+        verified = owner.external_subject()
+        owners = {owner}
+        for owner_id, transport in ((1, Transport.TELEGRAM_MINI_APP), (True, Transport.WEB)):
+            with self.subTest(owner_id=owner_id, transport=transport), self.assertRaises(IdentityContractError):
+                owner.__init__(owner_id, transport)
+        self.assertEqual(owner.owner_id, MAX_SQLITE_OWNER)
+        self.assertIs(owner.transport, Transport.TELEGRAM_BOT)
+        self.assertEqual(owner.external_subject(), verified)
+        self.assertIn(owner, owners)
+        with self.assertRaises(IdentityContractError):
+            verified.reference.__init__("telegram", "1")
+        self.assertEqual(verified.reference.subject, str(MAX_SQLITE_OWNER))
+        self.assertIs(verified.transport, Transport.TELEGRAM_BOT)
+
+    def test_every_reference_remains_canonical_and_hashable_after_reinitialization(self):
+        for kind in (AccountRef, AccountSessionRef, AnonymousSessionRef):
+            with self.subTest(kind=kind.__name__):
+                reference = kind(OPAQUE_ID)
+                original_wire = encode_reference(reference)
+                keys = {reference}
+                for replacement in (OTHER_ID, "noncanonical", StringSubclass(OPAQUE_ID)):
+                    with self.subTest(replacement=replacement), self.assertRaises(IdentityContractError):
+                        reference.__init__(replacement)
+                self.assertEqual(encode_reference(reference), original_wire)
+                self.assertIn(reference, keys)
+                self.assertIn(kind(OPAQUE_ID), keys)
+
+    def test_failed_reference_initialization_cannot_poison_encoder_or_existing_binding(self):
+        with self.assertRaises(IdentityContractError):
+            self.account.__init__("noncanonical")
+        self.assertEqual(encode_reference(self.account), f"unfold-id:v1:account:{OPAQUE_ID}")
+        self.assertIs(resolve_account_reference(self.verified, (self.match,)), self.account)
+
+    def test_authenticated_context_cannot_replace_any_field(self):
+        context = AuthenticatedAccount.from_trusted_session(self.account, self.session, Transport.WEB)
+        contexts = {context}
+        for account, session, transport in (
+            (AccountRef(OTHER_ID), AccountSessionRef(OTHER_ID), Transport.IOS),
+            (self.session, self.account, "web"),
+        ):
+            with self.subTest(transport=transport), self.assertRaises(IdentityContractError):
+                context.__init__(account, session, transport)
+        self.assertIs(context.account, self.account)
+        self.assertIs(context.session, self.session)
+        self.assertIs(context.transport, Transport.WEB)
+        self.assertIn(AuthenticatedAccount.from_trusted_session(self.account, self.session, Transport.WEB), contexts)
+
+    def test_anonymous_context_cannot_replace_its_session(self):
+        session = AnonymousSessionRef(OPAQUE_ID)
+        context = AnonymousSession(session)
+        keys = {context}
+        for replacement in (AnonymousSessionRef(OTHER_ID), self.session):
+            with self.subTest(replacement=replacement), self.assertRaises(IdentityContractError):
+                context.__init__(replacement)
+        self.assertIs(context.session, session)
+        self.assertIn(AnonymousSession(session), keys)
+        self.assertIs(context.transport, Transport.WEB)
+        self.assertIs(context.scope, IdentityScope.ANONYMOUS_SESSION)
+
+    def test_binding_reinitialization_preserves_exact_fields_and_resolution(self):
+        keys = {self.match}
+        for subject, account, state in (
+            (self.other, AccountRef(OTHER_ID), BindingState.REVOKED),
+            (self.subject, self.session, BindingState.ACTIVE),
+            (self.subject, self.account, "active"),
+        ):
+            with self.subTest(state=state), self.assertRaises(IdentityContractError):
+                self.match.__init__(subject, account, state)
+        self.assertIs(self.match.subject, self.subject)
+        self.assertIs(self.match.account, self.account)
+        self.assertIs(self.match.state, BindingState.ACTIVE)
+        self.assertIn(SubjectBinding(self.subject, self.account, BindingState.ACTIVE), keys)
+        self.assertIs(resolve_account_reference(self.verified, (self.match,)), self.account)
+
+    def test_failed_first_initialization_publishes_no_fields(self):
+        cases = (
+            (AccountRef, ("bad",), ("value",)),
+            (AccountSessionRef, (True,), ("value",)),
+            (AnonymousSessionRef, (None,), ("value",)),
+            (ExternalSubjectRef, ("issuer-a", "bad subject"), ("namespace", "subject")),
+            (VerifiedExternalSubject, (self.subject, Transport.WEB), ("reference", "transport")),
+            (LegacyTelegramOwner, (1, Transport.WEB), ("owner_id", "transport")),
+            (AuthenticatedAccount, (self.account, self.session, Transport.WEB), ("account", "session", "transport")),
+            (AnonymousSession, (self.session,), ("session",)),
+            (SubjectBinding, (self.subject, self.session, BindingState.ACTIVE), ("subject", "account", "state")),
+        )
+        for kind, args, fields in cases:
+            with self.subTest(kind=kind.__name__):
+                # Retain an empty instance to inspect the effects of a rejected first initialization.
+                value = object.__new__(kind)
+                with self.assertRaises(IdentityContractError):
+                    value.__init__(*args)
+                for field in fields:
+                    self.assertFalse(hasattr(value, field), field)
+
+    def test_boundaries_reject_incomplete_instances_of_exact_types(self):
+        for kind in (AccountRef, AccountSessionRef, AnonymousSessionRef):
+            with self.subTest(kind=kind.__name__), self.assertRaises(IdentityContractError):
+                encode_reference(object.__new__(kind))
+        with self.assertRaises(IdentityContractError):
+            VerifiedExternalSubject.from_trusted_verifier(object.__new__(ExternalSubjectRef), Transport.WEB)
+        with self.assertRaises(IdentityContractError):
+            resolve_account_reference(object.__new__(VerifiedExternalSubject), (self.match,))
+        self.assertIsNone(resolve_account_reference(self.verified, (object.__new__(SubjectBinding),)))
+        with self.assertRaises(IdentityContractError):
+            SubjectBinding(self.subject, object.__new__(AccountRef), BindingState.ACTIVE)
+        with self.assertRaises(IdentityContractError):
+            AuthenticatedAccount.from_trusted_session(self.account, object.__new__(AccountSessionRef), Transport.WEB)
+        with self.assertRaises(IdentityContractError):
+            AnonymousSession(object.__new__(AnonymousSessionRef))
+        with self.assertRaises(IdentityContractError):
+            object.__new__(LegacyTelegramOwner).external_subject()
+
+    def test_resolver_rejects_malformed_nested_fields_and_wrong_reference_kinds(self):
+        # Inject incomplete or corrupt fixture records below the constructor to exercise boundary validation.
+        bad_ref = object.__new__(AccountRef)
+        object.__setattr__(bad_ref, "_fields", ("noncanonical",))
+        bad_subject = object.__new__(ExternalSubjectRef)
+        object.__setattr__(bad_subject, "_fields", ("telegram", "01"))
+        with self.assertRaises(IdentityContractError):
+            encode_reference(bad_ref)
+        for fields in (
+            (),
+            (self.subject, self.account),
+            (self.subject, self.account, "active"),
+            (self.subject, self.session, BindingState.ACTIVE),
+            (self.subject, AnonymousSessionRef(OPAQUE_ID), BindingState.ACTIVE),
+            (self.subject, bad_ref, BindingState.ACTIVE),
+            (self.subject, object.__new__(AccountRef), BindingState.ACTIVE),
+            (self.verified, self.account, BindingState.ACTIVE),
+            (object.__new__(ExternalSubjectRef), self.account, BindingState.ACTIVE),
+            (bad_subject, self.account, BindingState.ACTIVE),
+        ):
+            with self.subTest(fields=fields):
+                row = object.__new__(SubjectBinding)
+                object.__setattr__(row, "_fields", fields)
+                self.assertIsNone(resolve_account_reference(self.verified, (row,)))
+        self.assertIs(resolve_account_reference(self.verified, (self.match,)), self.account)
+
+    def test_resolver_checks_context_provenance_subject_and_lane_before_rows(self):
+        # Retain the actual trusted marker in fault fixtures for the nested shape and lane checks.
+        _, _, origin = self.verified._fields
+        for fields in (
+            (self.subject, Transport.WEB, object()),
+            (self.subject, "web", origin),
+            (self.subject, Transport.TELEGRAM_BOT, origin),
+            (self.account, Transport.WEB, origin),
+            (object.__new__(ExternalSubjectRef), Transport.WEB, origin),
+            (ExternalSubjectRef("telegram", "1"), Transport.WEB, origin),
+        ):
+            with self.subTest(fields=fields):
+                verified = object.__new__(VerifiedExternalSubject)
+                object.__setattr__(verified, "_fields", fields)
+                with self.assertRaises(IdentityContractError):
+                    resolve_account_reference(verified, ())
+        self.assertIs(resolve_account_reference(self.verified, (self.match,)), self.account)
+
+    def test_only_opaque_wire_codec_is_supported_for_value_transfer(self):
+        anonymous = AnonymousSessionRef(OPAQUE_ID)
+        for value in (
+            self.account, self.session, anonymous, self.subject, self.verified, self.match,
+            read_verified_telegram_owner(1, transport=Transport.TELEGRAM_BOT),
+            AuthenticatedAccount.from_trusted_session(self.account, self.session, Transport.WEB),
+            AnonymousSession(anonymous),
+        ):
+            for operation in (copy.copy, copy.deepcopy, pickle.dumps, json.dumps, asdict):
+                with self.subTest(kind=type(value).__name__, operation=operation.__name__):
+                    with self.assertRaises(TypeError):
+                        operation(value)
+            self.assertNotIn(OPAQUE_ID, repr(value))
+            self.assertNotIn(self.subject.subject, repr(value))
+
+    def test_serialization_hooks_do_not_publish_or_replace_fields(self):
+        for value, state in ((self.account, [OTHER_ID]), (self.verified, [self.other, Transport.IOS])):
+            with self.subTest(kind=type(value).__name__):
+                with self.assertRaises(TypeError):
+                    value.__getstate__()
+                with self.assertRaises(TypeError):
+                    value.__setstate__(state)
+        self.assertEqual(encode_reference(self.account), f"unfold-id:v1:account:{OPAQUE_ID}")
+        self.assertIsNone(resolve_account_reference(self.verified, (self.foreign,)))
 
 
 class DependencyBoundaryTests(unittest.TestCase):

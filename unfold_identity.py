@@ -1,6 +1,5 @@
 """UnfoldIdentity v1 data contracts. Authentication stays with trusted callers."""
 
-from dataclasses import InitVar, dataclass, field
 from enum import Enum
 import re
 from typing import ClassVar
@@ -38,6 +37,7 @@ _SUBJECT = re.compile(r"[A-Za-z0-9_-]{1,128}")
 _TELEGRAM_SUBJECT = re.compile(r"[1-9][0-9]{0,18}")
 _UUID4_HEX = re.compile(r"[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}")
 _TRUSTED_ORIGIN = object()
+_LEGACY_TELEGRAM_ORIGIN = object()
 
 
 def _check_legacy_owner(owner_id: int) -> None:
@@ -47,13 +47,74 @@ def _check_legacy_owner(owner_id: int) -> None:
         raise LegacyOwnerOutOfRange("Verified owner exceeds the durable integer range")
 
 
-@dataclass(frozen=True, slots=True)
-class _OpaqueReference:
-    value: str = field(repr=False)
+class _IdentityValue:
+    """Publish already validated fields together, once, in a single slot."""
 
-    def __post_init__(self) -> None:
-        if type(self.value) is not str or len(self.value) != 32 or not _UUID4_HEX.fullmatch(self.value):
-            raise IdentityContractError("Invalid opaque identity reference")
+    __slots__ = ("_fields",)
+    _fields: tuple
+
+    def _initialize(self, *fields: object) -> None:
+        if hasattr(self, "_fields"):
+            raise IdentityContractError("Identity value is already initialized")
+        object.__setattr__(self, "_fields", fields)
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}()"
+
+    def __eq__(self, other: object) -> bool:
+        return type(other) is type(self) and self._fields == other._fields
+
+    def __hash__(self) -> int:
+        return hash((type(self), self._fields))
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError("Identity values are immutable")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError("Identity values are immutable")
+
+    def __reduce__(self) -> object:
+        raise TypeError("Identity values cannot be serialized")
+
+    def __reduce_ex__(self, protocol: int) -> object:
+        raise TypeError("Identity values cannot be serialized")
+
+    def __getstate__(self) -> object:
+        raise TypeError("Identity value state cannot be exported")
+
+    def __setstate__(self, state: object) -> None:
+        raise TypeError("Identity value state cannot be restored")
+
+
+def _read_fields(value: object, expected_type: type[_IdentityValue], count: int) -> tuple:
+    if type(value) is expected_type:
+        fields = getattr(value, "_fields", None)
+        if type(fields) is tuple and len(fields) == count:
+            return fields
+    raise IdentityContractError("Expected a complete value of the required identity type")
+
+
+def _check_uuid4(value: str) -> None:
+    if type(value) is not str or len(value) != 32 or not _UUID4_HEX.fullmatch(value):
+        raise IdentityContractError("Invalid opaque identity reference")
+
+
+class _OpaqueReference(_IdentityValue):
+    __slots__ = ()
+
+    def __init__(self, value: str) -> None:
+        _check_uuid4(value)
+        self._initialize(value)
+
+    @property
+    def value(self) -> str:
+        return self._fields[0]
+
+
+def _canonical_value(reference: object, reference_type: type[_OpaqueReference]) -> str:
+    (value,) = _read_fields(reference, reference_type, 1)
+    _check_uuid4(value)
+    return value
 
 
 class AccountRef(_OpaqueReference):
@@ -93,7 +154,7 @@ def encode_reference(reference: IdentityRef) -> str:
     """Encode a private opaque reference. Principals and external data are excluded."""
     for kind, reference_type in _REFERENCE_TYPES.items():
         if type(reference) is reference_type:
-            return f"{_PREFIX}{kind}:{reference.value}"
+            return f"{_PREFIX}{kind}:{_canonical_value(reference, reference_type)}"
     raise IdentityContractError("Unsupported identity reference type")
 
 
@@ -107,96 +168,107 @@ def parse_reference(encoded: str) -> IdentityRef:
     return _REFERENCE_TYPES[kind](value)
 
 
-class _PrivateValue:
-    """In-process data with no implicit representation or pickle protocol."""
+def _check_external_fields(namespace: str, subject: str) -> None:
+    if type(namespace) is not str or len(namespace) > 32 or not _NAMESPACE.fullmatch(namespace):
+        raise IdentityContractError("Invalid external namespace")
+    if type(subject) is not str or len(subject) > 128 or not _SUBJECT.fullmatch(subject):
+        raise IdentityContractError("Invalid external subject")
+    if namespace == "telegram":
+        if not _TELEGRAM_SUBJECT.fullmatch(subject):
+            raise IdentityContractError("Invalid canonical Telegram subject")
+        _check_legacy_owner(int(subject))
+
+
+class ExternalSubjectRef(_IdentityValue):
+    """A provider-scoped key. Its shape carries no verification evidence."""
 
     __slots__ = ()
 
-    def __repr__(self) -> str:
-        return f"{type(self).__name__}()"
-
-    def __setattr__(self, name: str, value: object) -> None:
-        raise AttributeError("Private identity values are immutable")
-
-    def __delattr__(self, name: str) -> None:
-        raise AttributeError("Private identity values are immutable")
-
-    def __reduce_ex__(self, protocol: int) -> object:
-        raise TypeError("Private identity values cannot be serialized")
-
-
-class ExternalSubjectRef(_PrivateValue):
-    """A provider-scoped key. Its shape carries no verification evidence."""
-
-    __slots__ = ("namespace", "subject")
-    namespace: str
-    subject: str
-
     def __init__(self, namespace: str, subject: str) -> None:
-        if type(namespace) is not str or len(namespace) > 32 or not _NAMESPACE.fullmatch(namespace):
-            raise IdentityContractError("Invalid external namespace")
-        if type(subject) is not str or len(subject) > 128 or not _SUBJECT.fullmatch(subject):
-            raise IdentityContractError("Invalid external subject")
-        if namespace == "telegram":
-            if not _TELEGRAM_SUBJECT.fullmatch(subject):
-                raise IdentityContractError("Invalid canonical Telegram subject")
-            _check_legacy_owner(int(subject))
-        object.__setattr__(self, "namespace", namespace)
-        object.__setattr__(self, "subject", subject)
+        _check_external_fields(namespace, subject)
+        self._initialize(namespace, subject)
 
-    def __eq__(self, other: object) -> bool:
-        return (
-            type(other) is ExternalSubjectRef
-            and self.namespace == other.namespace
-            and self.subject == other.subject
-        )
+    @property
+    def namespace(self) -> str:
+        return self._fields[0]
 
-    def __hash__(self) -> int:
-        return hash((self.namespace, self.subject))
+    @property
+    def subject(self) -> str:
+        return self._fields[1]
 
 
-@dataclass(frozen=True, slots=True)
-class VerifiedExternalSubject:
+def _check_external_reference(reference: ExternalSubjectRef) -> None:
+    namespace, subject = _read_fields(reference, ExternalSubjectRef, 2)
+    _check_external_fields(namespace, subject)
+
+
+def _check_verified_fields(reference: ExternalSubjectRef, transport: Transport, origin: object) -> None:
+    if type(transport) is not Transport or (
+        origin is not _TRUSTED_ORIGIN and origin is not _LEGACY_TELEGRAM_ORIGIN
+    ):
+        raise IdentityContractError("Expected trusted external verification output")
+    _check_external_reference(reference)
+    telegram = origin is _LEGACY_TELEGRAM_ORIGIN
+    if (reference.namespace == "telegram") != telegram or (transport in _TELEGRAM_TRANSPORTS) != telegram:
+        raise IdentityContractError("Expected a supported verifier output path")
+
+
+class VerifiedExternalSubject(_IdentityValue):
     """In-process assertion from trusted verification output."""
 
-    reference: ExternalSubjectRef
-    transport: Transport
-    _origin: InitVar[object] = None
+    __slots__ = ()
 
-    def __post_init__(self, _origin: object) -> None:
-        if (_origin is not _TRUSTED_ORIGIN or type(self.reference) is not ExternalSubjectRef
-                or type(self.transport) is not Transport):
-            raise IdentityContractError("Expected trusted external verification output")
+    def __init__(self, reference: ExternalSubjectRef, transport: Transport, _origin: object = None) -> None:
+        _check_verified_fields(reference, transport, _origin)
+        self._initialize(reference, transport, _origin)
+
+    @property
+    def reference(self) -> ExternalSubjectRef:
+        return self._fields[0]
+
+    @property
+    def transport(self) -> Transport:
+        return self._fields[1]
 
     @classmethod
     def from_trusted_verifier(
         cls, reference: ExternalSubjectRef, transport: Transport
     ) -> "VerifiedExternalSubject":
         """Future seam for trusted verification. Telegram uses the legacy adapter."""
-        if (type(reference) is not ExternalSubjectRef or reference.namespace == "telegram"
-                or type(transport) is not Transport or transport in _TELEGRAM_TRANSPORTS):
-            raise IdentityContractError("Expected a supported verifier output path")
         return cls(reference, transport, _TRUSTED_ORIGIN)
 
 
-class LegacyTelegramOwner(_PrivateValue):
+def _check_telegram_owner_fields(owner_id: int, transport: Transport) -> None:
+    _check_legacy_owner(owner_id)
+    if type(transport) is not Transport or transport not in _TELEGRAM_TRANSPORTS:
+        raise IdentityContractError("Invalid verified Telegram transport")
+
+
+class LegacyTelegramOwner(_IdentityValue):
     """Existing owner from a successful V1 verifier, retained exactly as an int."""
 
-    __slots__ = ("owner_id", "transport")
-    owner_id: int
-    transport: Transport
+    __slots__ = ()
     scope: ClassVar[IdentityScope] = IdentityScope.LEGACY_TELEGRAM_OWNER
+    __eq__ = object.__eq__
+    __hash__ = object.__hash__
 
     def __init__(self, owner_id: int, transport: Transport) -> None:
-        _check_legacy_owner(owner_id)
-        if type(transport) is not Transport or transport not in _TELEGRAM_TRANSPORTS:
-            raise IdentityContractError("Invalid verified Telegram transport")
-        object.__setattr__(self, "owner_id", owner_id)
-        object.__setattr__(self, "transport", transport)
+        _check_telegram_owner_fields(owner_id, transport)
+        self._initialize(owner_id, transport)
+
+    @property
+    def owner_id(self) -> int:
+        return self._fields[0]
+
+    @property
+    def transport(self) -> Transport:
+        return self._fields[1]
 
     def external_subject(self) -> VerifiedExternalSubject:
-        reference = ExternalSubjectRef("telegram", str(self.owner_id))
-        return VerifiedExternalSubject(reference, self.transport, _TRUSTED_ORIGIN)
+        owner_id, transport = _read_fields(self, LegacyTelegramOwner, 2)
+        _check_telegram_owner_fields(owner_id, transport)
+        reference = ExternalSubjectRef("telegram", str(owner_id))
+        return VerifiedExternalSubject(reference, transport, _LEGACY_TELEGRAM_ORIGIN)
 
 
 def read_verified_telegram_owner(owner_id: int, *, transport: Transport) -> LegacyTelegramOwner:
@@ -204,20 +276,32 @@ def read_verified_telegram_owner(owner_id: int, *, transport: Transport) -> Lega
     return LegacyTelegramOwner(owner_id, transport)
 
 
-@dataclass(frozen=True, slots=True)
-class AuthenticatedAccount:
+class AuthenticatedAccount(_IdentityValue):
     """Account context produced by a future trusted session verifier."""
 
-    account: AccountRef
-    session: AccountSessionRef
-    transport: Transport
+    __slots__ = ()
     scope: ClassVar[IdentityScope] = IdentityScope.ACCOUNT
-    _origin: InitVar[object] = None
 
-    def __post_init__(self, _origin: object) -> None:
-        if (_origin is not _TRUSTED_ORIGIN or type(self.account) is not AccountRef
-                or type(self.session) is not AccountSessionRef or type(self.transport) is not Transport):
+    def __init__(
+        self, account: AccountRef, session: AccountSessionRef, transport: Transport, _origin: object = None
+    ) -> None:
+        if _origin is not _TRUSTED_ORIGIN or type(transport) is not Transport:
             raise IdentityContractError("Expected trusted account session verification")
+        _canonical_value(account, AccountRef)
+        _canonical_value(session, AccountSessionRef)
+        self._initialize(account, session, transport)
+
+    @property
+    def account(self) -> AccountRef:
+        return self._fields[0]
+
+    @property
+    def session(self) -> AccountSessionRef:
+        return self._fields[1]
+
+    @property
+    def transport(self) -> Transport:
+        return self._fields[2]
 
     @classmethod
     def from_trusted_session(
@@ -227,17 +311,20 @@ class AuthenticatedAccount:
         return cls(account, session, transport, _TRUSTED_ORIGIN)
 
 
-@dataclass(frozen=True, slots=True)
-class AnonymousSession:
+class AnonymousSession(_IdentityValue):
     """Anonymous Web session context with no account identity."""
 
-    session: AnonymousSessionRef
+    __slots__ = ()
     transport: ClassVar[Transport] = Transport.WEB
     scope: ClassVar[IdentityScope] = IdentityScope.ANONYMOUS_SESSION
 
-    def __post_init__(self) -> None:
-        if type(self.session) is not AnonymousSessionRef:
-            raise IdentityContractError("Expected anonymous session reference")
+    def __init__(self, session: AnonymousSessionRef) -> None:
+        _canonical_value(session, AnonymousSessionRef)
+        self._initialize(session)
+
+    @property
+    def session(self) -> AnonymousSessionRef:
+        return self._fields[0]
 
 
 class BindingState(Enum):
@@ -245,30 +332,48 @@ class BindingState(Enum):
     REVOKED = "revoked"
 
 
-@dataclass(frozen=True, slots=True)
-class SubjectBinding:
+def _check_binding_fields(subject: ExternalSubjectRef, account: AccountRef, state: BindingState) -> None:
+    if type(state) is not BindingState:
+        raise IdentityContractError("Invalid external binding state")
+    _check_external_reference(subject)
+    _canonical_value(account, AccountRef)
+
+
+class SubjectBinding(_IdentityValue):
     """One row from a future authoritative mapping snapshot."""
 
-    subject: ExternalSubjectRef
-    account: AccountRef
-    state: BindingState
+    __slots__ = ()
 
-    def __post_init__(self) -> None:
-        if (type(self.subject) is not ExternalSubjectRef or type(self.account) is not AccountRef
-                or type(self.state) is not BindingState):
-            raise IdentityContractError("Invalid external binding fields")
+    def __init__(self, subject: ExternalSubjectRef, account: AccountRef, state: BindingState) -> None:
+        _check_binding_fields(subject, account, state)
+        self._initialize(subject, account, state)
+
+    @property
+    def subject(self) -> ExternalSubjectRef:
+        return self._fields[0]
+
+    @property
+    def account(self) -> AccountRef:
+        return self._fields[1]
+
+    @property
+    def state(self) -> BindingState:
+        return self._fields[2]
 
 
 def resolve_account_reference(
     verified: VerifiedExternalSubject, candidates: tuple[SubjectBinding, ...]
 ) -> AccountRef | None:
     """Evaluate a trusted complete snapshot. No lookup or authorization is performed."""
-    if type(verified) is not VerifiedExternalSubject:
-        raise IdentityContractError("Expected trusted external verification output")
+    reference, transport, origin = _read_fields(verified, VerifiedExternalSubject, 3)
+    _check_verified_fields(reference, transport, origin)
     if type(candidates) is not tuple or len(candidates) != 1:
         return None
-    binding = candidates[0]
-    if (type(binding) is not SubjectBinding or binding.state is not BindingState.ACTIVE
-            or binding.subject != verified.reference):
+    try:
+        subject, account, state = _read_fields(candidates[0], SubjectBinding, 3)
+        _check_binding_fields(subject, account, state)
+    except IdentityContractError:
         return None
-    return binding.account
+    if state is BindingState.ACTIVE and subject == reference:
+        return account
+    return None
