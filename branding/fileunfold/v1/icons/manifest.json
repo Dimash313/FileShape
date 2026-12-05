@@ -1,0 +1,516 @@
+{
+  "version": "0.1.0",
+  "viewBox": [
+    0,
+    0,
+    24,
+    24
+  ],
+  "strokeWidth": 1.8,
+  "icons": [
+    {
+      "category": "files",
+      "name": "file",
+      "ru": "Файл",
+      "en": "File",
+      "id": "fu-file",
+      "file": "svg/fu-file.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "files",
+      "name": "file-text",
+      "ru": "Документ",
+      "en": "Text document",
+      "id": "fu-file-text",
+      "file": "svg/fu-file-text.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "files",
+      "name": "file-pdf",
+      "ru": "PDF",
+      "en": "PDF file",
+      "id": "fu-file-pdf",
+      "file": "svg/fu-file-pdf.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "files",
+      "name": "file-image",
+      "ru": "Изображение",
+      "en": "Image file",
+      "id": "fu-file-image",
+      "file": "svg/fu-file-image.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "files",
+      "name": "file-table",
+      "ru": "Таблица",
+      "en": "Spreadsheet",
+      "id": "fu-file-table",
+      "file": "svg/fu-file-table.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "files",
+      "name": "file-code",
+      "ru": "Код",
+      "en": "Code file",
+      "id": "fu-file-code",
+      "file": "svg/fu-file-code.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "files",
+      "name": "file-archive",
+      "ru": "Архив",
+      "en": "Archive file",
+      "id": "fu-file-archive",
+      "file": "svg/fu-file-archive.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "files",
+      "name": "folder",
+      "ru": "Папка",
+      "en": "Folder",
+      "id": "fu-folder",
+      "file": "svg/fu-folder.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "operations",
+      "name": "convert",
+      "ru": "Конвертация",
+      "en": "Convert",
+      "id": "fu-convert",
+      "file": "svg/fu-convert.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "operations",
+      "name": "compress",
+      "ru": "Сжатие",
+      "en": "Compress",
+      "id": "fu-compress",
+      "file": "svg/fu-compress.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "operations",
+      "name": "expand",
+      "ru": "Расширение",
+      "en": "Expand",
+      "id": "fu-expand",
+      "file": "svg/fu-expand.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "operations",
+      "name": "merge",
+      "ru": "Объединить",
+      "en": "Merge",
+      "id": "fu-merge",
+      "file": "svg/fu-merge.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "operations",
+      "name": "split",
+      "ru": "Разделить",
+      "en": "Split",
+      "id": "fu-split",
+      "file": "svg/fu-split.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "operations",
+      "name": "rotate",
+      "ru": "Повернуть",
+      "en": "Rotate",
+      "id": "fu-rotate",
+      "file": "svg/fu-rotate.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "operations",
+      "name": "crop",
+      "ru": "Обрезать",
+      "en": "Crop",
+      "id": "fu-crop",
+      "file": "svg/fu-crop.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "operations",
+      "name": "reorder",
+      "ru": "Изменить порядок",
+      "en": "Reorder",
+      "id": "fu-reorder",
+      "file": "svg/fu-reorder.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "transfer",
+      "name": "upload",
+      "ru": "Загрузить",
+      "en": "Upload",
+      "id": "fu-upload",
+      "file": "svg/fu-upload.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "transfer",
+      "name": "download",
+      "ru": "Скачать",
+      "en": "Download",
+      "id": "fu-download",
+      "file": "svg/fu-download.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "transfer",
+      "name": "share",
+      "ru": "Поделиться",
+      "en": "Share",
+      "id": "fu-share",
+      "file": "svg/fu-share.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "transfer",
+      "name": "link",
+      "ru": "Ссылка",
+      "en": "Link",
+      "id": "fu-link",
+      "file": "svg/fu-link.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "transfer",
+      "name": "copy",
+      "ru": "Копировать",
+      "en": "Copy",
+      "id": "fu-copy",
+      "file": "svg/fu-copy.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "transfer",
+      "name": "cloud",
+      "ru": "Облако",
+      "en": "Cloud",
+      "id": "fu-cloud",
+      "file": "svg/fu-cloud.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "transfer",
+      "name": "refresh",
+      "ru": "Обновить",
+      "en": "Refresh",
+      "id": "fu-refresh",
+      "file": "svg/fu-refresh.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "transfer",
+      "name": "external",
+      "ru": "Внешняя ссылка",
+      "en": "External link",
+      "id": "fu-external",
+      "file": "svg/fu-external.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "navigation",
+      "name": "home",
+      "ru": "Главная",
+      "en": "Home",
+      "id": "fu-home",
+      "file": "svg/fu-home.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "navigation",
+      "name": "tools",
+      "ru": "Инструменты",
+      "en": "Tools",
+      "id": "fu-tools",
+      "file": "svg/fu-tools.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "navigation",
+      "name": "history",
+      "ru": "История",
+      "en": "History",
+      "id": "fu-history",
+      "file": "svg/fu-history.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "navigation",
+      "name": "settings",
+      "ru": "Настройки",
+      "en": "Settings",
+      "id": "fu-settings",
+      "file": "svg/fu-settings.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "navigation",
+      "name": "menu",
+      "ru": "Меню",
+      "en": "Menu",
+      "id": "fu-menu",
+      "file": "svg/fu-menu.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "navigation",
+      "name": "search",
+      "ru": "Поиск",
+      "en": "Search",
+      "id": "fu-search",
+      "file": "svg/fu-search.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "navigation",
+      "name": "chevron-left",
+      "ru": "Назад",
+      "en": "Back",
+      "id": "fu-chevron-left",
+      "file": "svg/fu-chevron-left.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "navigation",
+      "name": "chevron-right",
+      "ru": "Вперёд",
+      "en": "Forward",
+      "id": "fu-chevron-right",
+      "file": "svg/fu-chevron-right.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "actions",
+      "name": "plus",
+      "ru": "Добавить",
+      "en": "Add",
+      "id": "fu-plus",
+      "file": "svg/fu-plus.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "actions",
+      "name": "close",
+      "ru": "Закрыть",
+      "en": "Close",
+      "id": "fu-close",
+      "file": "svg/fu-close.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "actions",
+      "name": "more",
+      "ru": "Ещё",
+      "en": "More",
+      "id": "fu-more",
+      "file": "svg/fu-more.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "actions",
+      "name": "filter",
+      "ru": "Фильтр",
+      "en": "Filter",
+      "id": "fu-filter",
+      "file": "svg/fu-filter.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "actions",
+      "name": "sort",
+      "ru": "Сортировка",
+      "en": "Sort",
+      "id": "fu-sort",
+      "file": "svg/fu-sort.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "actions",
+      "name": "edit",
+      "ru": "Редактировать",
+      "en": "Edit",
+      "id": "fu-edit",
+      "file": "svg/fu-edit.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "actions",
+      "name": "trash",
+      "ru": "Удалить",
+      "en": "Delete",
+      "id": "fu-trash",
+      "file": "svg/fu-trash.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "actions",
+      "name": "checklist",
+      "ru": "Выбрать",
+      "en": "Select items",
+      "id": "fu-checklist",
+      "file": "svg/fu-checklist.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "status",
+      "name": "check-circle",
+      "ru": "Готово",
+      "en": "Success",
+      "id": "fu-check-circle",
+      "file": "svg/fu-check-circle.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "status",
+      "name": "error",
+      "ru": "Ошибка",
+      "en": "Error",
+      "id": "fu-error",
+      "file": "svg/fu-error.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "status",
+      "name": "warning",
+      "ru": "Предупреждение",
+      "en": "Warning",
+      "id": "fu-warning",
+      "file": "svg/fu-warning.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "status",
+      "name": "info",
+      "ru": "Информация",
+      "en": "Information",
+      "id": "fu-info",
+      "file": "svg/fu-info.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "status",
+      "name": "clock",
+      "ru": "Ожидание",
+      "en": "Pending",
+      "id": "fu-clock",
+      "file": "svg/fu-clock.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "status",
+      "name": "processing",
+      "ru": "Обработка",
+      "en": "Processing",
+      "id": "fu-processing",
+      "file": "svg/fu-processing.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "status",
+      "name": "lock",
+      "ru": "Защищено",
+      "en": "Locked",
+      "id": "fu-lock",
+      "file": "svg/fu-lock.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "status",
+      "name": "shield",
+      "ru": "Безопасность",
+      "en": "Security",
+      "id": "fu-shield",
+      "file": "svg/fu-shield.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "workspace",
+      "name": "preview",
+      "ru": "Просмотр",
+      "en": "Preview",
+      "id": "fu-preview",
+      "file": "svg/fu-preview.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "workspace",
+      "name": "grid",
+      "ru": "Сетка",
+      "en": "Grid view",
+      "id": "fu-grid",
+      "file": "svg/fu-grid.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "workspace",
+      "name": "list",
+      "ru": "Список",
+      "en": "List view",
+      "id": "fu-list",
+      "file": "svg/fu-list.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "workspace",
+      "name": "star",
+      "ru": "Избранное",
+      "en": "Favorite",
+      "id": "fu-star",
+      "file": "svg/fu-star.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "workspace",
+      "name": "help",
+      "ru": "Помощь",
+      "en": "Help",
+      "id": "fu-help",
+      "file": "svg/fu-help.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "workspace",
+      "name": "globe",
+      "ru": "Язык",
+      "en": "Language",
+      "id": "fu-globe",
+      "file": "svg/fu-globe.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "workspace",
+      "name": "sun",
+      "ru": "Светлая тема",
+      "en": "Light theme",
+      "id": "fu-sun",
+      "file": "svg/fu-sun.svg",
+      "availability": "design asset only"
+    },
+    {
+      "category": "workspace",
+      "name": "moon",
+      "ru": "Тёмная тема",
+      "en": "Dark theme",
+      "id": "fu-moon",
+      "file": "svg/fu-moon.svg",
+      "availability": "design asset only"
+    }
+  ]
+}

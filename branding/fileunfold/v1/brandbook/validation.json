@@ -1,0 +1,48 @@
+{
+  "FileUnfold_BRAND-003.zip": {
+    "entries": 78,
+    "crc_ok": true
+  },
+  "FileUnfold_BRAND-004.zip": {
+    "entries": 15,
+    "crc_ok": true
+  },
+  "FileUnfold_BRAND-005.zip": {
+    "entries": 64,
+    "crc_ok": true
+  },
+  "FileUnfold_BRAND-006.zip": {
+    "entries": 23,
+    "crc_ok": true
+  },
+  "brand004_logo_matches": {
+    "fileunfold-horizontal-compact-black-transparent.svg": true,
+    "fileunfold-symbol-black-transparent.svg": true,
+    "fileunfold-horizontal-compact-white-transparent.svg": true,
+    "fileunfold-symbol-white-transparent.svg": true
+  },
+  "brand006_logo_matches": true,
+  "brand006_tokens_match": true,
+  "white_logo_pixels": {
+    "opaque_rgb": [
+      [
+        255,
+        255,
+        255
+      ]
+    ],
+    "expected": "#fff"
+  },
+  "black_logo_pixels": {
+    "opaque_rgb": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "expected": "#000"
+  },
+  "source_theme_mapping": "BRAND-004 index.html uses dark-logo white-transparent and light-logo black-transparent, with data-theme CSS toggling display.",
+  "scope": "Archive CRC and asset checks only; no new browser or real-device run."
+}

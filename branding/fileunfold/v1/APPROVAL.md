@@ -1,0 +1,2 @@
+# FileUnfold — approval record
+Owner approved BRAND-001 through BRAND-006 and BRAND-007 RC2 with Palette R1 on 2026-12-05 in the brand-director conversation. The original source documents preserve their historical RC labels; this record supersedes only those historical status labels. BRAND-008 is integration work, not a production release. No asset geometry, palette, feature scope or commercial policy is changed by this record.

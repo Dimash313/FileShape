@@ -1,0 +1,41 @@
+/* BRAND-006: load after BRAND-004 tokens; no audio, no layout-changing animation. */
+:root{--fu-motion-brand:600ms;--fu-motion-cycle:1000ms;--fu-motion-demo-cycles:3;--fu-motion-exit-ease:cubic-bezier(.4,0,1,1);--fu-motion-enter-ease:var(--fu-ease,cubic-bezier(.2,0,0,1));}
+.fu-motion-play .fu-logo-frame{animation:fu-reveal var(--fu-motion-brand) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-logo-line{animation:fu-line var(--fu-motion-brand) var(--fu-motion-enter-ease) both;transform-box:fill-box;transform-origin:left center}
+.fu-motion-play .fu-logo-line-2{animation-name:fu-line-two}.fu-motion-play .fu-logo-line-3{animation-name:fu-line-three}
+.fu-motion-play .fu-logo-fold{animation:fu-fold var(--fu-motion-brand) var(--fu-motion-enter-ease) both;transform-box:fill-box;transform-origin:bottom left}
+.fu-motion-play .fu-lift{animation:fu-lift var(--fu-motion-slow,260ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-convert-art{animation:fu-shift var(--fu-motion-slow,260ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-compress-art{animation:fu-compress var(--fu-motion-slow,260ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-merge-b,.fu-motion-play .fu-split-a{animation:fu-right var(--fu-motion-slow,260ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-merge-a,.fu-motion-play .fu-split-b{animation:fu-left var(--fu-motion-slow,260ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-operation{animation:fu-reveal var(--fu-motion-slow,260ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-spinner{animation:fu-spin var(--fu-motion-cycle) linear var(--fu-motion-demo-cycles);transform-origin:center}
+.fu-motion-busy .fu-spinner{animation:fu-spin var(--fu-motion-cycle) linear infinite;transform-origin:center}
+.fu-motion-play .fu-progress-fill{animation:fu-progress var(--fu-motion-standard,180ms) var(--fu-motion-enter-ease) both;transform-origin:left center}
+.fu-progress-fill{transition:transform var(--fu-motion-standard,180ms) var(--fu-motion-enter-ease);transform-origin:left center}
+.fu-motion-play .fu-success-art{animation:fu-settle var(--fu-motion-slow,260ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-error-art{animation:fu-reveal var(--fu-motion-standard,180ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-drop{animation:fu-drop var(--fu-motion-slow,260ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-panel-art{animation:fu-panel var(--fu-motion-standard,180ms) var(--fu-motion-enter-ease) both}
+.fu-motion-play .fu-press-art{animation:fu-press var(--fu-motion-fast,120ms) var(--fu-motion-enter-ease) both}
+.fu-motion-control{transition:transform var(--fu-motion-fast,120ms) var(--fu-motion-enter-ease)}.fu-motion-control:active{transform:scale(.98)}
+@keyframes fu-reveal{from{opacity:0}to{opacity:1}}
+@keyframes fu-line{0%,15%{opacity:0;transform:scaleX(.35)}75%,100%{opacity:1;transform:scaleX(1)}}
+@keyframes fu-line-two{0%,25%{opacity:0;transform:scaleX(.35)}85%,100%{opacity:1;transform:scaleX(1)}}
+@keyframes fu-line-three{0%,35%{opacity:0;transform:scaleX(.35)}95%,100%{opacity:1;transform:scaleX(1)}}
+@keyframes fu-fold{0%,20%{opacity:0;transform:scaleY(.12)}100%{opacity:1;transform:scaleY(1)}}
+@keyframes fu-lift{from{opacity:.55;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fu-drop{from{opacity:.55;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes fu-shift{from{opacity:.55;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@keyframes fu-compress{from{transform:scale(1.14)}to{transform:none}}
+@keyframes fu-right{from{transform:translateX(9px);opacity:.55}to{transform:none;opacity:1}}
+@keyframes fu-left{from{transform:translateX(-9px);opacity:.55}to{transform:none;opacity:1}}
+@keyframes fu-spin{to{transform:rotate(360deg)}}
+@keyframes fu-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fu-settle{from{opacity:.55;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes fu-panel{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fu-press{0%,100%{transform:none}50%{transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){:root{--fu-motion-brand:0ms;--fu-motion-cycle:0ms}.fu-motion-play *, .fu-motion-busy .fu-spinner,.fu-progress-fill,.fu-motion-control,.fu-motion-control:active{animation:none!important;transition:none!important;transform:none!important}.fu-progress-fill[data-real-progress]{transform:scaleX(var(--fu-progress-value,0))!important}}
+[data-motion="reduced"] .fu-motion-play *,[data-motion="reduced"] .fu-motion-busy .fu-spinner,[data-motion="reduced"] .fu-progress-fill,[data-motion="reduced"] .fu-motion-control,[data-motion="reduced"] .fu-motion-control:active{animation:none!important;transition:none!important;transform:none!important}
+[data-motion="reduced"] .fu-progress-fill[data-real-progress]{transform:scaleX(var(--fu-progress-value,0))!important}

@@ -1,0 +1,218 @@
+{
+  "contrast": [
+    {
+      "theme": "dark",
+      "foreground": "success",
+      "background": "canvas",
+      "ratio": 11.493
+    },
+    {
+      "theme": "dark",
+      "foreground": "success",
+      "background": "surface",
+      "ratio": 10.837
+    },
+    {
+      "theme": "dark",
+      "foreground": "success",
+      "background": "raised",
+      "ratio": 10.09
+    },
+    {
+      "theme": "dark",
+      "foreground": "warning",
+      "background": "canvas",
+      "ratio": 11.997
+    },
+    {
+      "theme": "dark",
+      "foreground": "warning",
+      "background": "surface",
+      "ratio": 11.312
+    },
+    {
+      "theme": "dark",
+      "foreground": "warning",
+      "background": "raised",
+      "ratio": 10.532
+    },
+    {
+      "theme": "dark",
+      "foreground": "error",
+      "background": "canvas",
+      "ratio": 6.934
+    },
+    {
+      "theme": "dark",
+      "foreground": "error",
+      "background": "surface",
+      "ratio": 6.538
+    },
+    {
+      "theme": "dark",
+      "foreground": "error",
+      "background": "raised",
+      "ratio": 6.087
+    },
+    {
+      "theme": "dark",
+      "foreground": "info",
+      "background": "canvas",
+      "ratio": 7.877
+    },
+    {
+      "theme": "dark",
+      "foreground": "info",
+      "background": "surface",
+      "ratio": 7.427
+    },
+    {
+      "theme": "dark",
+      "foreground": "info",
+      "background": "raised",
+      "ratio": 6.915
+    },
+    {
+      "theme": "light",
+      "foreground": "success",
+      "background": "canvas",
+      "ratio": 5.064
+    },
+    {
+      "theme": "light",
+      "foreground": "success",
+      "background": "surface",
+      "ratio": 5.426
+    },
+    {
+      "theme": "light",
+      "foreground": "success",
+      "background": "raised",
+      "ratio": 4.761
+    },
+    {
+      "theme": "light",
+      "foreground": "warning",
+      "background": "canvas",
+      "ratio": 5.653
+    },
+    {
+      "theme": "light",
+      "foreground": "warning",
+      "background": "surface",
+      "ratio": 6.056
+    },
+    {
+      "theme": "light",
+      "foreground": "warning",
+      "background": "raised",
+      "ratio": 5.314
+    },
+    {
+      "theme": "light",
+      "foreground": "error",
+      "background": "canvas",
+      "ratio": 6.039
+    },
+    {
+      "theme": "light",
+      "foreground": "error",
+      "background": "surface",
+      "ratio": 6.47
+    },
+    {
+      "theme": "light",
+      "foreground": "error",
+      "background": "raised",
+      "ratio": 5.677
+    },
+    {
+      "theme": "light",
+      "foreground": "info",
+      "background": "canvas",
+      "ratio": 6.256
+    },
+    {
+      "theme": "light",
+      "foreground": "info",
+      "background": "surface",
+      "ratio": 6.702
+    },
+    {
+      "theme": "light",
+      "foreground": "info",
+      "background": "raised",
+      "ratio": 5.881
+    }
+  ],
+  "browser": [
+    {
+      "file": "FileUnfold_BRAND-004/index.html",
+      "theme": "dark",
+      "css_values": {
+        "success": "#4ADE80",
+        "warning": "#FBBF24",
+        "error": "#FF6467",
+        "info": "#60A5FA"
+      },
+      "pass": true
+    },
+    {
+      "file": "FileUnfold_BRAND-004/index.html",
+      "theme": "light",
+      "css_values": {
+        "success": "#137A39",
+        "warning": "#A84300",
+        "error": "#B91C1C",
+        "info": "#1D4ED8"
+      },
+      "pass": true
+    },
+    {
+      "file": "FileUnfold_BRAND-004/demo-standalone.html",
+      "theme": "dark",
+      "css_values": {
+        "success": "#4ADE80",
+        "warning": "#FBBF24",
+        "error": "#FF6467",
+        "info": "#60A5FA"
+      },
+      "pass": true
+    },
+    {
+      "file": "FileUnfold_BRAND-004/demo-standalone.html",
+      "theme": "light",
+      "css_values": {
+        "success": "#137A39",
+        "warning": "#A84300",
+        "error": "#B91C1C",
+        "info": "#1D4ED8"
+      },
+      "pass": true
+    },
+    {
+      "file": "FileUnfold_BRAND-006/demo-standalone.html",
+      "theme": "dark",
+      "css_values": {
+        "success": "#4ADE80",
+        "warning": "#FBBF24",
+        "error": "#FF6467",
+        "info": "#60A5FA"
+      },
+      "pass": true
+    },
+    {
+      "file": "FileUnfold_BRAND-006/demo-standalone.html",
+      "theme": "light",
+      "css_values": {
+        "success": "#137A39",
+        "warning": "#A84300",
+        "error": "#B91C1C",
+        "info": "#1D4ED8"
+      },
+      "pass": true
+    }
+  ],
+  "min_ratio": 4.761,
+  "originals_preserved": true
+}
