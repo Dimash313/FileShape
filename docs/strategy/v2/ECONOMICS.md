@@ -17,61 +17,112 @@ Use controlled, isolated small-scale infrastructure only after separate owner ap
 
 ## Calculation model
 
-Use one channel, currency and service period at a time. Ledger recognition is separate from cash collection. For a term with T months and P total price, illustrative monthly net **r = (P − tax collected from P − payout fees − expected refunds/chargebacks and net FX cost) / T**. Use actual service days and allocate contractual obligations by origin when modelling accounting. Percent/fixed fees apply per collected order to its actual eligible base, and refunds must use the provider settlement amount with unreturned fees attributable once. Actual refunds, reversals and unpaid receivables require versioned reconciled evidence. For XTR substitute **XTR × eligible monetary reward per Star** for nominal P, convert only under evidenced payout/FX terms. Avoid counting a provider deduction again as variable expense. [V1 accounting foundations](../../product/BUSINESS_FOUNDATION.md#4-unit-economics--model-not-forecast)
+Each row represents one channel, one price book and a cohort where every active payer has that term. Use exact order amounts and one service-month equivalent (30 days for Telegram) for comparisons. Real recognition must prorate to actual service days, net receipts, eligible taxes and recording rules. Gross billed cash, recognized service revenue, collected payouts, refund reserve and historic pack liabilities are separate measures.
 
-For a month with N eligible active users and conversion p to actively paying, Free cost per active f, variable Pro cost per paying c and fixed spend K:
+- For price P and term T months, per-order deductions **D = P × (tax% + payment fee% + refund% + reversal/dispute% + FX%) + flat order fee**. All percentages in the synthetic rows are applied against gross P for reproducibility. The refund and reversal shares are mutually exclusive expected adjustments. Model one payment per term. The fixed fee is per order including fee irrecoverability on reversals in the given scenario. Real percent fee bases, settlement FX, refunds and irrecoverable fees need receipts. Do not deduct the same expense again from variable cost. Net monthly **r=(P−D)/T**, gross **g=P/T**. For Telegram the illustrative USD reward basis is P=199×0.013=2.587 from XTR. It does not give a consumer exchange rate or actual payout. [V1 accounting foundations](../../product/BUSINESS_FOUNDATION.md#4-unit-economics--model-not-forecast)
+- At N=10,000 eligible MAU, p actively paying, f variable cost per Free active, c variable cost per paid active and K monthly fixed spend in the same currency, **F=f(1−p)/p** is Free allocation per payer, **A=K/(Np)** fixed per payer, **V=Np(c+F)**, **R=Npr**. Contribution **CM=1−(c+F)/r**, operating **OM=1−(c+F+A)/r**. CM ≥60% and OM >0 are independent gates. Budget for variable costs including Free = 0.4r. Unknown revenue or r≤0 means percentages N/A and disabled scope.
+- Threshold **p60=f/(0.4r−c+f)** with positive denominator, feasible at ≤100%; otherwise 60% unreachable for these inputs (if f=0, use the original inequality directly). Operating break-even percentage **pBE=(f+K/N)/(r−c+f)** with positive denominator; strictly greater required for profit. At fixed p, **N_BE=K/(pr−(1−p)f−pc)** only if per-account surplus positive; strictly greater required. If denominator nonpositive, no finite positive operating scale. A result of 100% for pBE leaves no strictly profitable p. Rows use positive f and p in (0,1]. Report thresholds from unrounded arithmetic, with display rounding for readability. Any hypothetical single-term MAU is sensitivity, not forecast.
+- No cross-book USD/RUB aggregation without actual evidenced FX/cost mix. Under actual multi-term workload compute receipts and incurred costs separately per cohort and combine only in a reconciled currency/scope. Isolate Free allocation by channel and one attributed entry source, preserving unknown exposure. No partner project credit or subsidy. Financing, provider signup and purchases are outside this planning task.
 
-- R = N × p × r. V = N × ((1 − p) × f + p × c). Allocate f × (1 − p)/p of Free cost per payer if p > 0. Shared anonymous workload is attributed by controlled aggregate channel/source share, not counted twice across linked accounts. Independently evaluate Telegram and Web without cross-subsidy assumptions.
-- Contribution = (R − V)/R. Operating margin = (R − V − K)/R. Both undefined for R = 0. Target contribution ≥60%, operating margin >0 at measured sustainable scale. Per-paying allowance after allocating Free = 0.4r − f(1 − p)/p. Negative allowance fails.
-- p for ≥60% contribution is f / (0.4r − c + f) and operating break-even p is (f + K/N)/(r − c + f) when denominators are positive and rates are feasible. Alternatively monthly N must exceed K / (p × r − (1 − p) × f − p × c) for a positive operating margin. Nonpositive unit surplus has no finite positive operating point in this model. These are constraints on an evidenced model, not plans to push conversion.
-- Gross billed cash, actual payout received, legal tax/charge due, accrued revenue and refund reserves use separate accounting views. LTV/CAC and payback require mature outcome cohorts, observed retention and paid or attributable organic cost. Keep an explicit withdrawal/chargeback/withholding stress window and unresolved unknown legacy pack obligations.
+### Deductions and scenario inputs
 
-### Web term economics sensitivity
+Rates are **hypothetical**, separate from public rate cards. Columns are tax share / variable fee / refund / reversal or dispute / FX. Zero means deliberately zero in the scenario. Unknown real amounts remain blocked. The H FX line models a cost drag without using any currency conversion pair or rate. RUB scenario values and costs are independently specified in RUB. For Telegram, the provider-conditional USD-equivalent reward is before all modeled deductions, and the order fee is zero only as a scenario assumption.
 
-Illustrative net 80% of list, applied as aggregate deductions, with 60% target computed at full precision. Rates are not measured. RUB rows remain RUB, USD rows USD. Use within each price book and region. Business reference is deferred.
+| Channel | Scenario | Tax % | Fee % | Refund % | Dispute/reversal % | FX % | Flat per order | p |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| Web USD/RUB | L | 0 | 2.5 | 1 | 0.5 | 0 | USD 0.25 / RUB 25 | 5% |
+| Web USD/RUB | B | 10 | 3 | 2 | 1 | 0 | USD 0.35 / RUB 35 | 4% |
+| Web USD/RUB | H | 18 | 4 | 4 | 2 | 2 | USD 0.50 / RUB 50 | 1% |
+| Telegram | L | 0 | 0 | 0 | 0 | 0 | USD-equivalent 0 | 2.5% |
+| Telegram | B | 10 | 4 | 2 | 1 | 3 | USD-equivalent 0 | 1.5% |
+| Telegram | H | 15 | 8 | 6 | 2 | 4 | USD-equivalent 0 | 1% |
 
-| Term | RUB gross | RUB net per month | RUB variable budget incl. Free | USD gross | USD net per month | USD variable budget incl. Free |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 month | 1099 | 879.20 | 351.68 | 14.99 | 11.9920 | 4.7968 |
-| 3 months | 2999 | 799.73 | 319.89 | 39.99 | 10.6640 | 4.2656 |
-| 6 months | 4999 | 666.53 | 266.61 | 64.99 | 8.6653 | 3.4661 |
-| 12 months | 7999 | 533.27 | 213.31 | 99.99 | 6.6660 | 2.6664 |
-| Future Business monthly | — | — | — | 29.99 | 23.9920 | 9.5968 |
-| Future Business yearly | — | — | — | 199.99 | 13.3327 | 5.3331 |
+Run deduction-only sensitivity by varying the deduction row while holding p/f/c/K constant. E.g. Web USD 12-month net r at L/B/H deductions is 7.97837 / 6.97013 / 5.79108 while holding 12-month price fixed. For Telegram base workload the zero-deduction owner reference and B row isolate payout-deduction exposure. Conversely hold deductions fixed and swap volume, mix/retries and p independently. The matrix below pairs low/base/high deduction and workload stresses and is not an estimate of adoption.
 
-Change the net multiplier and fixed per-charge fee independently. E.g. 12-month USD 99.99 at 10%/30% deductions gives 7.49925/5.83275 net per month and 2.9997/2.3331 maximum variable costs. A given Web tier is viable only when measured costs in its own currency, including taxes/fees and conversion economics at the applicable term, satisfy the allowance. Do not apply USD cost numbers to the RUB budget without an evidenced FX/cost mix and payout eligibility. Future native Mobile or Universal has no approved term/price, so compute r and allocation only after SKU, app-store fees and overlapping rights are known.
+### Cost ledger and workload inputs
 
-### Reproducible per-tool example
+Per-attempt quantities: t CPU-seconds; m integrated resident GiB-hours; i/e admitted ingress/actual egress decimal GB; o retained private object GB-days (input, parts and output lifecycle); s transient scratch GB-days; a/b billed storage write/read/list requests split per provider invoice. CPU unit price applies to t/3,600, retained object month price to o/30. **Cost = cpu×t/3,600 + ram×m + in×i + out×e + storage×o/30 + scratch×s + write×a + read×b.** Model failed work and repeated transfer even when a job grants no user charge. Local tool job execution and file transfer are 0 server cost when no-upload evidence proves it; serving UI and providing support remain attributed.
 
-All rates below are **illustrative USD**, independent from the hosting quotes. Let CPU seconds = t, actual observed resident GiB-hours = m, egress decimal GB = e, retained decimal GB-days = o, transient scratch GB-days = s, storage requests = q. One attempt costs **0.02t/3600 + 0.01m + 0.01e + 0.02o/30 + 0.001s + 0.000005q**. Derive m by integrating RSS over wall time, not multiplying requested memory by CPU duration. Use observed/billable values for successful, failed, cancelled and repeated attempts. Illustrative starter profiles:
+| Purely incremental scenario rate | USD | RUB | Observed billing reconciled separately |
+| --- | ---: | ---: | --- |
+| CPU / vCPU-h | .02 | 1.80 | Actual metered processing/overage, or allocate paid reserved use once |
+| RAM / GiB-h | .01 | .95 | Integral of actual charged memory or allocation, not CPU duration × requested RAM |
+| Ingress / GB | .002 | .18 | Quote provider path, multi-hop or private transfer charges and actual ingress; 0 only if contract includes it |
+| Egress / GB | .01 | .80 | Actual result/download retries, proxy/CDN and Bot delivery observed separately |
+| Retained objects / GB-month | .02 | 1.70 | Prorate parts/input/output and tombstone retention, reconcile actual rounded units and separate backup policy |
+| Scratch / GB-day | .001 | .08 | Private workspace and previous attempts until verified cleanup |
+| Write or multipart requests / request | .000005 | .0004 | Count parts, retries, finalize, cleanup if billed; map provider Class A equivalent |
+| Read/list requests / request | .000001 | .00008 | Count storage reads/range/list under actual class mapping, regardless of HTTP request price |
 
-| Family | t s | m GiB-h | e GB | o GB-days | s GB-days | q req | USD/attempt |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| PDF page ops/merge/compress | 30 | .030 | .020 | .040 | .005 | 4 | .000718 |
-| Office/OCR | 80 | .090 | .040 | .120 | .020 | 6 | .001874 |
-| Image/resize/batch | 8 | .015 | .015 | .030 | .003 | 4 | .000387 |
-| Audio conversion/inspect/trim/join | 70 | .080 | .070 | .140 | .020 | 4 | .002022 |
-| Video/re-encode/animated output | 180 | .250 | .300 | .600 | .120 | 8 | .007060 |
-| Archive listing/extraction/small create | 25 | .030 | .100 | .200 | .050 | 6 | .001652 |
-| Large 12 GB opaque ZIP, 12.1 GB egress, 6 h retained | 200 | .140 | 12.100 | 6.025 | .271875 | 800 | .131800 |
+| Family profile per cloud attempt | t | m | i | e | o | s | a | b |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| PDF ops | 30 | .030 | .02 | .02 | .04 | .005 | 2 | 2 |
+| Office/OCR | 80 | .090 | .04 | .04 | .12 | .020 | 3 | 3 |
+| Image | 8 | .015 | .015 | .015 | .03 | .003 | 2 | 2 |
+| Audio | 70 | .080 | .07 | .07 | .14 | .020 | 2 | 2 |
+| Video | 180 | .250 | .30 | .30 | .60 | .120 | 4 | 4 |
+| Small ZIP | 25 | .030 | .10 | .10 | .20 | .050 | 3 | 3 |
+| 12 GB generated ZIP | 200 | .140 | 12 | 12.10 | 6.025 | .271875 | 800 | 20 |
 
-Local job server byte/CPU cost is zero by model only if telemetry confirms no processing/upload. Availability UI/page serving, operational support and checks still cost money. Tool mixes for the ordered table are Free 25/10/35/15/3/12/0% and Pro 22/12/20/20/9/15/2%. Per attempt these average .0012160333 and .0043841264. Model 4 Free and 12 Pro cloud attempts before retries per active/month, 10% and 15% additional failed/retry attempts conservatively at the same weighted costs, and $.008/$.06 variable other support/service costs. Thus f=.01335055, c=.12050094. Track separate fixed overhead K here as an independent scenario input without double-counting these allocations. These examples mix approved and future tool hypotheses for sensitivity only. A viable launch cohort must use actually qualified operations only.
+Table order matches mix weights Free 25/10/35/15/3/12/0%, paid 22/12/20/20/9/15/2%. These mixes deliberately include currently planned operations and do not carry forecast weight. The weighted per-attempt costs are USD .0012984133/.0049912864 and RUB .1139005667/.4193664667 (Free/paid). At the stated illustrative rates the generated 12 GB case has direct cost USD .15581965 or RUB 12.75776667 before other support/overlap. For each group let M be weighted attempt cost, j submitted cloud attempts per active excluding repeat work, e_r extra/retry fraction costed at M, U variable support + static UI per active, and h independent *incremental* old/new scratch overlap GB-days beyond the ordinary attempt rows. **f or c = j × M × (1+e_r) + U + h × scratch_rate**. If overlapping input/retention exists outside this illustrative scratch-only h, measure it separately. Model repeated work at full typical cost and overlap with concurrent reservations; reconcile actual billed work in qualification. Costs for anonymous activity follow equivalent Free subject-months with observed attribution coverage.
 
-| USD Web scenario at 10,000 MAU and annual-term r=6.666 | p | Monthly K | R | V | Contribution | Operating |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Low conversion, base f and c | 2% | 77 | 1333.20 | 154.94 | 88.38% | 82.60% |
-| Base f and c | 4% | 77 | 2666.40 | 176.37 | 93.39% | 90.50% |
-| Larger workload, 2f and 3c | 6% | 150 | 3999.60 | 467.89 | 88.30% | 84.55% |
-| Heavy demand, 3f and 4c | 1% | 150 | 666.60 | 444.71 | 33.29% | 10.78% |
+| Web workload | Free / paid j | Free / paid e_r | Free / paid h | Free / paid U in USD | Free / paid U in RUB | K in USD | K in RUB |
+| --- | --- | --- | --- | --- | --- | ---: | ---: |
+| L | 2 / 6 | .05 / .08 | .002 / .04 | .004 / .030 | .35 / 2.50 | 77 | 7000 |
+| B | 4 / 12 | .10 / .15 | .008 / .10 | .008 / .060 | .70 / 5.20 | 150 | 14500 |
+| H | 12 / 48 | .30 / .45 | .040 / .75 | .024 / .240 | 2.10 / 21.00 | 300 | 30000 |
 
-Large cohorts stress the price/delivery model. The example 12 GB bundle costs at least USD .1318 using these inputs, before extra delivery or support. A second download costs another .121 at the assumed egress rate, plus requests. One paid case also absorbs Free usage. Do not use these results for pricing assertions or to imply published server capacity. Measure heavy-tail shares, request counts including each part, bytes written by failed attempts, object deletions/grace, delivery retries and actual time to expiry. Use per-tier limits and halt admissions when marginal cost/load exceeds agreed constraints.
+K is fixed idle/availability reserve, control/backup/ops, and base support of USD 20+30+27, 40+55+55, 100+105+95 respectively, or RUB 1800+2700+2500, 3800+5200+5500, 9500+10500+10000. U includes only incremental support and UI; labor time logged against base support is excluded. Model costs are incremental usage/attribution plus separate idle allocation. The public USD 77 host example is a rate-card calculator, not the K derivation. In an actual reserved worker budget allocate **total paid worker cost = busy attributed + idle allocated**, recording provider bundles and crediting included usage. Never add the quoted entire worker/volume invoice on top of fully attributed capacity. Before selection, quote incremental overage and separately measure utilization, rate limits, storage operations, fee/refund FX and observed staffed on-call cost.
 
-### Standalone Telegram scenario
+For Telegram, keep the original f=.015 and c=.25 at B as illustrative same-currency proxy values. Reproduce them from per active-month contributions (Free/Pro) in order: CPU .002/.040, RAM .001/.025, ingress .0005/.006, delivery .003/.025, storage .0005/.008, scratch .0005/.010, requests .0005/.006, retries/overlap .001/.030 and UI/variable support .006/.100. These are additive illustrative allocations, no shared Web subsidy. L uses ⅔ of each Free component and 0.8× of each paid component; H uses 7/3 and 2.2× respectively. K USD-equiv 25/25/75, assumed 5+10+10 / 5+10+10 / 20+30+25 for idle/monthly control/base support. Operator overhead and provider settlement terms remain unknown. Full monthly resource-allowance CPU and egress pieces alone at illustrative USD rates are .00833 Free and .09 Pro; the workload table uses separate assumed utilization and pays for other components. [Owner Telegram fixture](https://github.com/Dimash313/FileShape/issues/266#issuecomment-7439403890)
 
-Owner fixture uses N=10,000 MAU, p=1.5% (150 Pro), f=USD .015, c=USD .25 and K=USD 25. There are 9,850 Free users. Gross reward R=388.05 with r=2.587, V=185.25, contribution **52.26%**, operating residual $177.80 or **45.82%**. It fails the ≥60% gate even before payout deductions. At an illustrative 20% deduction R=310.44, V unchanged, contribution **40.33%**, operating **32.27%**. At those inputs 60% requires p ≥1.88% before deductions, ≥2.54% with 20%, or lower cost. At 1.5% paying and no deductions, f must drop to ≤$.01195 when c stays .25. Operating break-even is ≈0.75%/0.96% at these same assumptions, so positive operating margin alone is insufficient.
+## Term and channel matrix
 
-A fully used Pro Telegram allowance at the illustrative direct rates adds .04 USD CPU (120 min × .02/h) and .05 egress (5 GB × .01), plus RAM, storage, queue, retries, support, Telegram delivery cost and Free allocation. The corresponding Free CPU plus egress piece is .00833 USD. These are resource-only examples, not cost caps. Qualify account-month allowances with observed uptake, expiry, double-delivery, provider deductions and consent. No ParallelVPN receipts, referrals or data can make this channel's modeled margin appear larger. [Owner Telegram fixture](https://github.com/Dimash313/FileShape/issues/266#issuecomment-7439403890)
+All amounts are in the row's currency, except percentages and N_BE (active accounts at fixed p). P/D is **term total gross and deductions per order**, g/r are monthly equivalent. f is cost per Free active. F/c/A are the Free allocation, paid variable and fixed expense **per payer per month**. “Both” requires CM ≥60% and OM >0 in the modeled row. A row with a “no” is excluded from a viable proposal under these assumptions; actual scope is always release-gated.
+
+| Book/term | Case | P | D | g | r | f | F | c | A | CM | OM | p60 | pBE | N_BE | Both |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| USD 1m | L | 14.9900 | 0.8496 | 14.9900 | 14.1404 | 0.0067 | 0.1278 | 0.0624 | 0.1540 | 98.65% | 97.57% | 0.120% | 0.102% | 110.39 | yes |
+| USD 1m | B | 14.9900 | 2.7484 | 14.9900 | 12.2416 | 0.0137 | 0.3293 | 0.1290 | 0.3750 | 96.26% | 93.19% | 0.287% | 0.237% | 318.25 | yes |
+| USD 1m | H | 14.9900 | 4.9970 | 14.9900 | 9.9930 | 0.0443 | 4.3852 | 0.5881 | 3.0000 | 50.23% | 20.21% | 1.283% | 0.786% | 5976.54 | no |
+| USD 3m | L | 39.9900 | 1.8496 | 13.3300 | 12.7135 | 0.0067 | 0.1278 | 0.0624 | 0.1540 | 98.50% | 97.29% | 0.134% | 0.114% | 122.97 | yes |
+| USD 3m | B | 39.9900 | 6.7484 | 13.3300 | 11.0805 | 0.0137 | 0.3293 | 0.1290 | 0.3750 | 95.86% | 92.48% | 0.318% | 0.262% | 353.03 | yes |
+| USD 3m | H | 39.9900 | 12.4970 | 13.3300 | 9.1643 | 0.0443 | 4.3852 | 0.5881 | 3.0000 | 45.73% | 13.00% | 1.419% | 0.862% | 7158.26 | no |
+| USD 6m | L | 64.9900 | 2.8496 | 10.8317 | 10.3567 | 0.0067 | 0.1278 | 0.0624 | 0.1540 | 98.16% | 96.68% | 0.165% | 0.140% | 151.48 | yes |
+| USD 6m | B | 64.9900 | 10.7484 | 10.8317 | 9.0403 | 0.0137 | 0.3293 | 0.1290 | 0.3750 | 94.93% | 90.78% | 0.392% | 0.322% | 436.96 | yes |
+| USD 6m | H | 64.9900 | 19.9970 | 10.8317 | 7.4988 | 0.0443 | 4.3852 | 0.5881 | 3.0000 | 33.68% | -6.33% | 1.804% | 1.068% | 11879.02 | no |
+| USD 12m | L | 99.9900 | 4.2496 | 8.3325 | 7.9784 | 0.0067 | 0.1278 | 0.0624 | 0.1540 | 97.62% | 95.69% | 0.215% | 0.182% | 197.74 | yes |
+| USD 12m | B | 99.9900 | 16.3484 | 8.3325 | 6.9701 | 0.0137 | 0.3293 | 0.1290 | 0.3750 | 93.43% | 88.04% | 0.513% | 0.419% | 575.87 | yes |
+| USD 12m | H | 99.9900 | 30.4970 | 8.3325 | 5.7911 | 0.0443 | 4.3852 | 0.5881 | 3.0000 | 14.12% | -37.68% | 2.499% | 1.416% | 36687.81 | no |
+| RUB 1m | L | 1099.0000 | 68.9600 | 1099.0000 | 1030.0400 | 0.5894 | 11.1977 | 5.2207 | 14.0000 | 98.41% | 97.05% | 0.145% | 0.126% | 138.12 | yes |
+| RUB 1m | B | 1099.0000 | 210.8400 | 1099.0000 | 888.1600 | 1.2018 | 28.8433 | 10.9953 | 36.2500 | 95.51% | 91.43% | 0.348% | 0.302% | 427.31 | yes |
+| RUB 1m | H | 1099.0000 | 379.7000 | 1099.0000 | 719.3000 | 3.8800 | 384.1248 | 50.2479 | 300.0000 | 39.61% | -2.10% | 1.608% | 1.022% | 10529.00 | no |
+| RUB 3m | L | 2999.0000 | 144.9600 | 999.6667 | 951.3467 | 0.5894 | 11.1977 | 5.2207 | 14.0000 | 98.27% | 96.80% | 0.157% | 0.136% | 149.74 | yes |
+| RUB 3m | B | 2999.0000 | 514.8400 | 999.6667 | 828.0533 | 1.2018 | 28.8433 | 10.9953 | 36.2500 | 95.19% | 90.81% | 0.374% | 0.324% | 459.90 | yes |
+| RUB 3m | H | 2999.0000 | 949.7000 | 999.6667 | 683.1000 | 3.8800 | 384.1248 | 50.2479 | 300.0000 | 36.41% | -7.51% | 1.710% | 1.081% | 12061.40 | no |
+| RUB 6m | L | 4999.0000 | 224.9600 | 833.1667 | 795.6733 | 0.5894 | 11.1977 | 5.2207 | 14.0000 | 97.94% | 96.18% | 0.188% | 0.163% | 179.66 | yes |
+| RUB 6m | B | 4999.0000 | 834.8400 | 833.1667 | 694.0267 | 1.2018 | 28.8433 | 10.9953 | 36.2500 | 94.26% | 89.04% | 0.449% | 0.388% | 554.12 | yes |
+| RUB 6m | H | 4999.0000 | 1549.7000 | 833.1667 | 574.8833 | 3.8800 | 384.1248 | 50.2479 | 300.0000 | 24.44% | -27.74% | 2.113% | 1.302% | 21350.70 | no |
+| RUB 12m | L | 7999.0000 | 344.9600 | 666.5833 | 637.8367 | 0.5894 | 11.1977 | 5.2207 | 14.0000 | 97.43% | 95.23% | 0.235% | 0.204% | 225.29 | yes |
+| RUB 12m | B | 7999.0000 | 1314.8400 | 666.5833 | 557.0133 | 1.2018 | 28.8433 | 10.9953 | 36.2500 | 92.85% | 86.34% | 0.564% | 0.485% | 700.92 | yes |
+| RUB 12m | H | 7999.0000 | 2449.7000 | 666.5833 | 462.4417 | 3.8800 | 384.1248 | 50.2479 | 300.0000 | 6.07% | -58.80% | 2.799% | 1.654% | 106879.76 | no |
+| XTR→USD eq. 30d | L | 2.5870 | 0.0000 | 2.5870 | 2.5870 | 0.0100 | 0.3900 | 0.2000 | 0.1000 | 77.19% | 73.33% | 1.184% | 0.521% | 500.75 | yes |
+| XTR→USD eq. 30d | B | 2.5870 | 0.5174 | 2.5870 | 2.0696 | 0.0150 | 0.9850 | 0.2500 | 0.1667 | 40.33% | 32.27% | 2.530% | 0.954% | 1996.96 | no |
+| XTR→USD eq. 30d | H | 2.5870 | 0.9054 | 2.5870 | 1.6816 | 0.0350 | 3.4650 | 0.5500 | 0.7500 | -138.77% | -183.37% | 22.205% | 3.643% | — | no |
+
+Every “—” threshold has no feasible value under the documented domain in that row. CM/OM are measured only as mathematical outputs in this table. E.g. Telegram B preserves the original 150 payers, 9,850 Free and K=25. With zero deductions R=388.05, V=185.25, CM=52.26% and OM=45.82%. With the modeled B deductions R=310.44, CM=40.33% and OM=32.27%. Both fail ≥60%. The original reference needs p ≥1.87547% or f ≤.01195127 at the stated other inputs; the B row needs p ≥2.53019%. L's illustrative pass depends on lower workload and higher conversion that are unverified. No project transfer may make the Telegram result appear to pass.
+
+### Evidence blocked by book, operator or scope
+
+| Actual channel and terms | Current evidence status | Owner and acceptance before activation |
+| --- | --- | --- |
+| Web RUB 1/3/6/12 months | **BLOCKED** real provider, region-specific eligibility, settlement currency and tax/FX, actual cost book and refunds unknown | PAY/FIN/owner confirm approved operator, provider contract, lawful region, settlement evidence by term and whether expenses actually occur in RUB; reconcile separately evidenced FX and liabilities |
+| Web USD 1/3/6/12 months | **BLOCKED** same items in USD; public example provider fees in EUR have no applicability assumed | PAY/FIN/owner verify local terms, currencies, posted and settled outcomes, tax and support workload. Document timing and compare actual per-order costs to the model |
+| Telegram 199 XTR/30d | **BLOCKED** actual eligible reward, operator/jurisdiction, deduction, timing, reversal/refund and actual resource usage | PAY/FIN/legal authorize suitability and independently reconcile eligible reward/FX/fee line items and both margin conditions; respect payment and age/region terms. Keep checkout disabled |
+| Business USD 29.99/mo or 199.99/year | **Deferred reference**, adoption/cost/provider and team obligations N/A while unapproved | Owner approves scope, separate book and sustainable workloads for 24 GB before modelling launch |
+| Native Mobile and Universal | **Deferred**, literal tariffs, store fees and overlap terms N/A | Storefront, operator, consent, platform entitlement and eligible receipts terms required before a candidate |
+| Comparative pricing | **PARTIAL**, official observations with dynamic localized prices and conflicting credit/time terms | Dated same-region plan/checkout disclosures and matched workload, no claims using unavailable price fields. [Competitor evidence](COMPETITORS.md) |
 
 ## Measurement and decisions
 
-Measure a declared workload by accepted/failed/cancelled/abandoned attempt, file size and pair, execution and client, compute/memory integrated usage, ingress/egress, storage lifetime and requests, queues, restoration and human support. Collect matched provider line items, account for unused reserved capacity, run p50/p95/p99 and stress volumes, review sample sizes and unit/currency assumptions. Reconcile with settlement and charge/refund evidence, including payout delay and outstanding legacy rights. Release signoff needs finance/OPS/owner approval of region/scale and green margins under justified expected and downside conditions, actual supplier terms and budget, and independent verification. None of those empirical gates were executed in cycle 005. [OPS/FIN gates](MIGRATION.md#release-readiness-matrix) · [Benchmark protocol](ARCHITECTURE.md#large-file-processing)
+Collect observed byte and resource use by admitted, failed, stopped, abandoned and replayed attempt. Verify network hops including Telegram delivery, billable storage lifecycle and request classes, restore/backup, reserved capacity, staffed support and scope-specific ratios. Track versions, charges, tax, refund and original-grant liabilities. Validate model on observed workload mix, accompanied by reconciled invoices and approved stress-envelope evidence before an owner decision. Record measured and quoted amounts and their region, units and sample period separately from illustrative figures. Production measurements, private provider eligibility and payments were not executed. [OPS/FIN gates](MIGRATION.md#release-readiness-matrix) · [Class benchmark design](ACCEPTANCE.md#performance-and-sampling)
