@@ -1,0 +1,27 @@
+{
+  "scope": "Palette R1 only; previous animation checks not rerun",
+  "checks": [
+    {
+      "file": "FileUnfold_BRAND-006/demo-standalone.html",
+      "theme": "dark",
+      "css_values": {
+        "success": "#4ADE80",
+        "warning": "#FBBF24",
+        "error": "#FF6467",
+        "info": "#60A5FA"
+      },
+      "pass": true
+    },
+    {
+      "file": "FileUnfold_BRAND-006/demo-standalone.html",
+      "theme": "light",
+      "css_values": {
+        "success": "#137A39",
+        "warning": "#A84300",
+        "error": "#B91C1C",
+        "info": "#1D4ED8"
+      },
+      "pass": true
+    }
+  ]
+}

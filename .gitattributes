@@ -1,0 +1,5 @@
+# Preserve the approved archive bytes on every Git checkout.
+/branding/fileunfold/v1/** -text
+/branding/fileunfold/v1/brandbook/FileUnfold_Brandbook_v1.0-RC2.pdf binary
+/docs/brand/HANDOFF.md -text
+/docs/brand/verify_brand.py -text
