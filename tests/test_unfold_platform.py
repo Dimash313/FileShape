@@ -228,7 +228,7 @@ class PlatformTests(unittest.TestCase):
         self.assertIs(assessment().physical_capability, row)
 
     def test_platform_imports_stay_out_of_existing_runtime(self):
-        tree = ast.parse((REPO / "unfold_platform.py").read_text(encoding="utf-8"))
+        tree = ast.parse((REPO / "unfold_platform" / "__init__.py").read_text(encoding="utf-8"))
         allowed = {"typing", "unfold_identity", "unfold_locale", "unfold_policy", "unfold_registry"}
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
@@ -242,5 +242,4 @@ class PlatformTests(unittest.TestCase):
                          if path.suffix in {".py", ".ts", ".tsx", ".js", ".mjs", ".html"})
         files.extend((REPO / "miniapp").glob("*.html"))
         for path in files:
-            if path.name != "unfold_platform.py":
-                self.assertNotRegex(path.read_text(encoding="utf-8"), r"\bunfold_platform\b|\bassess_platform\b", str(path))
+            self.assertNotRegex(path.read_text(encoding="utf-8"), r"\bunfold_platform\b|\bassess_platform\b", str(path))

@@ -1,4 +1,4 @@
-"""Isolated composition of the four platform foundation contracts."""
+"""Isolated package composing the four platform foundation contracts."""
 
 from typing import NamedTuple
 

@@ -1,6 +1,6 @@
 # UnfoldPlatform v1
 
-`assess_platform` combines four read-only observations in one immutable result. The composition schema is exact integer `1`. The result carries no account, session, Telegram owner or grant identifiers and rejects boolean coercion. [Composition](../../unfold_platform.py) · [Assignment #287](https://github.com/Dimash313/FileShape/issues/287)
+`assess_platform` combines four read-only observations in one immutable result. The composition schema is exact integer `1`. The result carries no account, session, Telegram owner or grant identifiers and rejects boolean coercion. The package sits outside the existing runtime source paths. [Composition](../../unfold_platform/__init__.py) · [Assignment #287](https://github.com/Dimash313/FileShape/issues/287)
 
 | Observation | Evidence and behavior |
 | --- | --- |
