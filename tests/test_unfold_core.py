@@ -32,6 +32,14 @@ def make_intent(**changes):
     return OperationIntent(**(OPERATION | {"source_suffix": ".jpg"} | changes))
 
 
+def restore_intent(fields):
+    """Construct an exact-type fixture without calling the validated constructor."""
+    intent = object.__new__(OperationIntent)
+    for name, value in fields.items():
+        object.__setattr__(intent, name, value)
+    return intent
+
+
 class CoreTests(unittest.TestCase):
     def test_intent_has_canonical_registry_metadata_and_deterministic_value_semantics(self):
         operation = get_operation("image-to-png")
@@ -132,6 +140,75 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(CoreContractError) as error:
             make_intent(source_suffix=raw)
         self.assertNotIn(raw, str(error.exception))
+
+    def test_observations_reject_intent_missing_any_canonical_field(self):
+        complete = OPERATION | {"schema_version": 1, "source_suffix": ".jpg"}
+        partial_fields = [{key: value for key, value in complete.items() if key != missing}
+                          for missing in complete]
+        for fields in [{"source_suffix": ".jpg"}, *partial_fields]:
+            intent = restore_intent(fields)
+            expected = "^Expected a complete Core operation intent$"
+            with self.subTest(fields=tuple(fields), kind="failure"), self.assertRaisesRegex(CoreContractError, expected):
+                FailureObservation(intent, code=ErrorCode.INVALID_INPUT)
+            with self.subTest(fields=tuple(fields), kind="success"), self.assertRaisesRegex(CoreContractError, expected):
+                SuccessObservation.from_trusted_validation(intent, verified_format="png", byte_length=1)
+
+    def test_observations_revalidate_every_field_of_fully_reconstructed_intents(self):
+        complete = OPERATION | {"schema_version": 1, "source_suffix": ".jpg"}
+        cases = (
+            ({"schema_version": 2, "operation_id": "wrong", "input_family": "pdf", "output_format": "pdf"},
+             "Unsupported Core schema version"),
+            ({"schema_version": True}, "Unsupported Core schema version"),
+            ({"schema_version": IntegerSubclass(1)}, "Unsupported Core schema version"),
+            ({"operation_id": "docx-to-text"}, "Unsupported Core operation"),
+            ({"operation_id": StringSubclass("image-to-png")}, "Unsupported Core operation"),
+            ({"input_family": "pdf"}, "Unsupported Core format pair"),
+            ({"input_family": StringSubclass("image")}, "Unsupported Core format pair"),
+            ({"output_format": "pdf"}, "Unsupported Core format pair"),
+            ({"output_format": StringSubclass("png")}, "Unsupported Core format pair"),
+            ({"source_suffix": "synthetic-private.jpg"}, "Unsupported source suffix"),
+            ({"source_suffix": StringSubclass(".jpg")}, "Unsupported source suffix"),
+        )
+        for changes, expected in cases:
+            intent = restore_intent(complete | changes)
+            with self.subTest(fields=tuple(changes)):
+                for make_observation in (
+                    lambda: FailureObservation(intent, code=ErrorCode.INVALID_INPUT),
+                    lambda: SuccessObservation.from_trusted_validation(
+                        intent, verified_format=str(intent.output_format), byte_length=1,
+                    ),
+                ):
+                    with self.assertRaises(CoreContractError) as error:
+                        make_observation()
+                    self.assertEqual(str(error.exception), expected)
+
+        valid = restore_intent(complete)
+        original = make_intent()
+        success = SuccessObservation.from_trusted_validation(valid, verified_format="png", byte_length=1)
+        self.assertIs(success.intent, valid)
+        self.assertEqual(success, SuccessObservation.from_trusted_validation(
+            original, verified_format="png", byte_length=1,
+        ))
+        self.assertEqual(FailureObservation(valid, code=ErrorCode.INVALID_INPUT),
+                         FailureObservation(original, code=ErrorCode.INVALID_INPUT))
+
+    def test_failure_rejects_enum_nonmembers_and_preserves_canonical_repr_and_hash(self):
+        intent = make_intent()
+        blank = object.__new__(ErrorCode)
+        impostor = object.__new__(ErrorCode)
+        vars(impostor).update(vars(ErrorCode.INVALID_INPUT))
+        self.assertEqual((impostor.name, impostor.value), ("INVALID_INPUT", "invalid-input"))
+        for kind, code in (("blank", blank), ("reconstructed", impostor)):
+            with self.subTest(kind=kind), self.assertRaisesRegex(CoreContractError, "^Unsupported Core error code$"):
+                FailureObservation(intent, code=code)
+        for code in ErrorCode:
+            with self.subTest(code=code):
+                failure = FailureObservation(intent, code=code)
+                equivalent = FailureObservation(make_intent(), code=ErrorCode(code.value))
+                self.assertIs(failure.code, code)
+                self.assertEqual(repr(failure), repr(equivalent))
+                self.assertEqual(hash(failure), hash(equivalent))
+                self.assertIn(equivalent, {failure})
 
     def test_ordinary_reinitialization_preserves_state_and_hashes(self):
         intent = make_intent()

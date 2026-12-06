@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from enum import Enum
 
-from unfold_registry import get_operation, lookup_capability
+from unfold_registry import Operation, get_operation, lookup_capability
 
 
 SCHEMA_VERSION = 1
@@ -38,6 +38,27 @@ class _CoreValue:
         raise TypeError("Core values have no state restoration")
 
 
+def _validate_intent(
+    schema_version: int, operation_id: str, input_family: str, output_format: str, source_suffix: str,
+) -> Operation:
+    if type(schema_version) is not int or schema_version != SCHEMA_VERSION:
+        raise CoreContractError("Unsupported Core schema version")
+    if type(operation_id) is not str or len(operation_id) != len(_OPERATION_ID) or operation_id != _OPERATION_ID:
+        raise CoreContractError("Unsupported Core operation")
+    operation = get_operation(operation_id)
+    if (type(input_family) is not str or type(output_format) is not str
+            or input_family != operation.input_family or output_format != operation.output_format):
+        raise CoreContractError("Unsupported Core format pair")
+    # Reuse the reviewed suffix vocabulary. The intent carries no transport choice.
+    descriptor = lookup_capability(
+        operation_id, input_family=input_family, output_format=output_format,
+        surface="http", execution_mode="server",
+    )
+    if type(source_suffix) is not str or len(source_suffix) > 5 or source_suffix not in descriptor.input_extensions:
+        raise CoreContractError("Unsupported source suffix")
+    return operation
+
+
 @dataclass(frozen=True, init=False)
 class OperationIntent(_CoreValue):
     """V1 logical conversion request with a filename-routing hint."""
@@ -53,21 +74,7 @@ class OperationIntent(_CoreValue):
         cls, *, operation_id: str, input_family: str, output_format: str, source_suffix: str,
         schema_version: int = SCHEMA_VERSION,
     ) -> "OperationIntent":
-        if type(schema_version) is not int or schema_version != SCHEMA_VERSION:
-            raise CoreContractError("Unsupported Core schema version")
-        if type(operation_id) is not str or len(operation_id) != len(_OPERATION_ID) or operation_id != _OPERATION_ID:
-            raise CoreContractError("Unsupported Core operation")
-        operation = get_operation(operation_id)
-        if (type(input_family) is not str or type(output_format) is not str
-                or input_family != operation.input_family or output_format != operation.output_format):
-            raise CoreContractError("Unsupported Core format pair")
-        # Reuse the reviewed suffix vocabulary. The intent carries no transport choice.
-        descriptor = lookup_capability(
-            operation_id, input_family=input_family, output_format=output_format,
-            surface="http", execution_mode="server",
-        )
-        if type(source_suffix) is not str or len(source_suffix) > 5 or source_suffix not in descriptor.input_extensions:
-            raise CoreContractError("Unsupported source suffix")
+        operation = _validate_intent(schema_version, operation_id, input_family, output_format, source_suffix)
         intent = super().__new__(cls)
         object.__setattr__(intent, "schema_version", schema_version)
         object.__setattr__(intent, "operation_id", operation.operation_id)
@@ -78,8 +85,14 @@ class OperationIntent(_CoreValue):
 
 
 def _require_intent(intent: OperationIntent) -> None:
-    if type(intent) is not OperationIntent or not hasattr(intent, "source_suffix"):
+    if type(intent) is not OperationIntent:
         raise CoreContractError("Expected a complete Core operation intent")
+    try:
+        fields = (intent.schema_version, intent.operation_id, intent.input_family,
+                  intent.output_format, intent.source_suffix)
+    except AttributeError:
+        raise CoreContractError("Expected a complete Core operation intent") from None
+    _validate_intent(*fields)
 
 
 @dataclass(frozen=True, init=False)
@@ -125,7 +138,7 @@ class FailureObservation(_CoreValue):
 
     def __new__(cls, intent: OperationIntent, *, code: ErrorCode) -> "FailureObservation":
         _require_intent(intent)
-        if type(code) is not ErrorCode:
+        if not any(code is member for member in ErrorCode):
             raise CoreContractError("Unsupported Core error code")
         observation = super().__new__(cls)
         object.__setattr__(observation, "intent", intent)
