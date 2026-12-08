@@ -11,6 +11,7 @@ from unittest.mock import Mock, patch
 import zlib
 
 from PIL import Image
+from PIL import _webp
 
 from api.worker import execute as execute_v1
 from services.image_module import ImageModulePort
@@ -48,6 +49,19 @@ def corrupt_pixel_stream(png):
     end = start + 4 + size
     chunk = b"IDAT" + bytes(size)
     return png[:start] + chunk + struct.pack(">I", zlib.crc32(chunk)) + png[end + 4:]
+
+
+def png_chunk(kind, payload):
+    chunk = kind + payload
+    return struct.pack(">I", len(payload)) + chunk + struct.pack(">I", zlib.crc32(chunk))
+
+
+def webp_chunk(kind, payload):
+    return kind + struct.pack("<I", len(payload)) + payload + bytes(len(payload) % 2)
+
+
+def webp_riff(chunks):
+    return b"RIFF" + struct.pack("<I", 4 + len(chunks)) + b"WEBP" + chunks
 
 
 class CoreExecutionTests(unittest.TestCase):
@@ -289,7 +303,7 @@ class CoreExecutionTests(unittest.TestCase):
 
     def test_imports_are_one_way_and_do_not_reach_runtime_entry_points(self):
         implementation = REPO / "unfold_core_execution" / "__init__.py"
-        allowed = {"os", "pathlib", "stat", "tempfile", "warnings", "PIL", "services.image_module",
+        allowed = {"os", "pathlib", "stat", "struct", "tempfile", "warnings", "zlib", "PIL", "services.image_module",
                    "services.image_tools", "services.upload_validation", "unfold_core"}
         for node in ast.walk(ast.parse(implementation.read_bytes())):
             if isinstance(node, ast.Import):
@@ -307,3 +321,171 @@ class CoreExecutionTests(unittest.TestCase):
                                         for alias in node.names), path)
                 elif isinstance(node, ast.ImportFrom) and node.module is not None:
                     self.assertNotEqual(node.module.partition(".")[0], "unfold_core_execution", path)
+
+    def test_webp_bounds_are_checked_before_native_decoder_construction(self):
+        source = self.work / "source.webp"
+        source.write_bytes(image_bytes("WEBP"))
+        for limit, value in (("_MAX_PIXELS", 134), ("_MAX_EDGE", 14)):
+            with self.subTest(limit=limit), patch.object(adapter, limit, value), patch.object(
+                _webp, "WebPAnimDecoder", wraps=_webp.WebPAnimDecoder,
+            ) as decoder:
+                port = Mock(spec=ImageModulePort)
+                self.assert_failure(adapter.execute_image_to_png(make_intent(".webp"), self.work, port=port),
+                                    ErrorCode.INVALID_INPUT)
+                decoder.assert_not_called()
+                port.convert.assert_not_called()
+        with patch.object(_webp, "WebPAnimDecoder", wraps=_webp.WebPAnimDecoder) as decoder:
+            self.assertIsInstance(adapter.execute_image_to_png(make_intent(".webp"), self.work), SuccessObservation)
+            self.assertGreater(decoder.call_count, 0)
+
+    def test_webp_container_and_frame_validation_precedes_native_open(self):
+        image = image_bytes("WEBP")
+        chunks = image[12:]
+        canvas = b"\0" * 4 + (14).to_bytes(3, "little") + (8).to_bytes(3, "little")
+        wrong_canvas = canvas[:4] + (15).to_bytes(3, "little") + canvas[7:]
+        vp8_size, = struct.unpack_from("<I", chunks, 4)
+        frame = chunks[8:8 + vp8_size]
+        bad_frame = frame[:6] + b"\0\0" + frame[8:]
+        source = self.work / "source.webp"
+        for label, data in (
+            ("RIFF length", image[:4] + b"\0" * 4 + image[8:]),
+            ("chunk length", webp_riff(chunks[:4] + b"\xff" * 4 + chunks[8:])),
+            ("nonzero padding", webp_riff(webp_chunk(b"VP8 ", b"x")[:-1] + b"\x01")),
+            ("duplicate frame", webp_riff(chunks + chunks)),
+            ("canvas/frame mismatch", webp_riff(webp_chunk(b"VP8X", wrong_canvas) + chunks)),
+            ("invalid frame width", webp_riff(webp_chunk(b"VP8 ", bad_frame))),
+            ("unsupported metadata", webp_riff(webp_chunk(b"VP8X", canvas) + chunks + webp_chunk(b"EXIF", b"x"))),
+            ("animation", image_bytes("WEBP", animated=True)),
+        ):
+            with self.subTest(label=label), patch.object(
+                _webp, "WebPAnimDecoder", wraps=_webp.WebPAnimDecoder,
+            ) as decoder:
+                source.write_bytes(data)
+                port = Mock(spec=ImageModulePort)
+                self.assert_failure(adapter.execute_image_to_png(make_intent(".webp"), self.work, port=port),
+                                    ErrorCode.INVALID_INPUT)
+                decoder.assert_not_called()
+                port.convert.assert_not_called()
+        self.assert_stage_clean()
+
+    def test_webp_accepts_lossless_frames_and_matching_static_alpha_canvas(self):
+        for lossless in (False, True):
+            with self.subTest(lossless=lossless), BytesIO() as buffer:
+                with Image.new("RGBA", (15, 9), (10, 20, 30, 99)) as image:
+                    image.save(buffer, "WEBP", lossless=lossless)
+                (self.work / "source.webp").write_bytes(buffer.getvalue())
+                result = adapter.execute_image_to_png(make_intent(".webp"), self.work)
+                self.assertIsInstance(result, SuccessObservation)
+                with Image.open(self.target) as image:
+                    self.assertEqual((image.size, image.getpixel((0, 0))[3]), ((15, 9), 99))
+                self.target.unlink()
+
+    def test_strict_png_structure_rejects_bad_input_and_staged_output(self):
+        png = self.input_bytes
+        ihdr, idat, iend = png[8:33], png[33:-12], png[-12:]
+        data = idat[8:-4]
+        first, second = data[:len(data) // 2], data[len(data) // 2:]
+        bad_crc = ihdr[:-1] + bytes([ihdr[-1] ^ 1])
+        samples = (
+            ("duplicate IHDR", ihdr + idat + ihdr + iend),
+            ("IHDR not first", png_chunk(b"eXIf", b"II*\0\x08\0\0\0") + ihdr + idat + iend),
+            ("oversized IHDR", png_chunk(b"IHDR", ihdr[8:-4] + b"\0") + idat + iend),
+            ("invalid color depth", png_chunk(b"IHDR", ihdr[8:16] + b"\x03" + ihdr[17:-4]) + idat + iend),
+            ("unknown critical before IDAT", ihdr + png_chunk(b"ABCD", b"x") + idat + iend),
+            ("unknown critical after IDAT", ihdr + idat + png_chunk(b"ABCD", b"x") + iend),
+            ("bad CRC", bad_crc + idat + iend),
+            ("invalid PLTE", ihdr + png_chunk(b"PLTE", b"x") + idat + iend),
+            ("late PLTE", ihdr + idat + png_chunk(b"PLTE", b"abc") + iend),
+            ("nonconsecutive IDAT", ihdr + png_chunk(b"IDAT", first) + png_chunk(b"pHYs", b"\0" * 9)
+             + png_chunk(b"IDAT", second) + iend),
+            ("missing IDAT", ihdr + iend),
+            ("chunk length", ihdr + b"\xff" * 4 + idat[4:] + iend),
+            ("extra compressed bytes", ihdr + png_chunk(b"IDAT", data + b"tail") + iend),
+            ("second zlib stream", ihdr + png_chunk(b"IDAT", data + zlib.compress(b"x")) + iend),
+            ("incomplete zlib stream", ihdr + png_chunk(b"IDAT", data[:-2]) + iend),
+            ("too many scanline bytes", ihdr + png_chunk(b"IDAT", zlib.compress(bytes(415))) + iend),
+            ("duplicate IEND", ihdr + idat + iend + iend),
+            ("trailing bytes", ihdr + idat + iend + b"tail"),
+        )
+        for label, body in samples:
+            with self.subTest(label=label):
+                invalid = png[:8] + body
+                self.source.write_bytes(invalid)
+                port = Mock(spec=ImageModulePort)
+                with self.subTest(boundary="input"):
+                    self.assert_failure(adapter.execute_image_to_png(make_intent(), self.work, port=port),
+                                        ErrorCode.INVALID_INPUT)
+                    port.convert.assert_not_called()
+                self.source.write_bytes(png)
+                port.convert.side_effect = lambda source, target, fmt: target.write_bytes(invalid)
+                with self.subTest(boundary="output"):
+                    self.assert_failure(adapter.execute_image_to_png(make_intent(), self.work, port=port),
+                                        ErrorCode.INVALID_OUTPUT)
+                    self.assertFalse(self.target.exists())
+                    self.assert_stage_clean()
+        self.assertEqual(self.source.read_bytes(), png)
+
+    def test_png_accepts_a_contiguous_split_idat_stream(self):
+        png = self.input_bytes
+        payload = png[41:-16]
+        middle = len(payload) // 2
+        self.source.write_bytes(png[:33] + png_chunk(b"IDAT", payload[:middle])
+                                + png_chunk(b"IDAT", payload[middle:]) + png[-12:])
+        self.assertIsInstance(adapter.execute_image_to_png(make_intent(), self.work), SuccessObservation)
+
+    def test_compressed_png_metadata_and_unsupported_jpeg_metadata_never_open(self):
+        png = self.input_bytes
+        jpeg = image_bytes("JPEG")
+        for suffix, data in (
+            (".png", png[:33] + png_chunk(b"zTXt", b"key\0\0" + zlib.compress(b"text")) + png[33:]),
+            (".jpg", jpeg[:2] + b"\xff\xe2\x00\x0eICC_PROFILE\0" + jpeg[2:]),
+        ):
+            with self.subTest(suffix=suffix), patch.object(adapter.Image, "open", wraps=Image.open) as opener:
+                (self.work / ("source" + suffix)).write_bytes(data)
+                port = Mock(spec=ImageModulePort)
+                self.assert_failure(adapter.execute_image_to_png(make_intent(suffix), self.work, port=port),
+                                    ErrorCode.INVALID_INPUT)
+                opener.assert_not_called()
+                port.convert.assert_not_called()
+
+    def test_jpeg_dimensions_and_exif_budget_are_checked_before_pillow(self):
+        source = self.work / "source.jpeg"
+        source.write_bytes(image_bytes("JPEG", orientation=6))
+        for limit, value in (("_MAX_EDGE", 14), ("_MAX_PIXELS", 134), ("_MAX_METADATA", 13)):
+            with self.subTest(limit=limit), patch.object(adapter, limit, value, create=True), patch.object(
+                adapter.Image, "open", wraps=Image.open,
+            ) as opener:
+                port = Mock(spec=ImageModulePort)
+                self.assert_failure(adapter.execute_image_to_png(make_intent(".jpeg"), self.work, port=port),
+                                    ErrorCode.INVALID_INPUT)
+                opener.assert_not_called()
+                port.convert.assert_not_called()
+
+    def test_postpublication_cleanup_and_rollback_failures_return_closed_errors(self):
+        self.source.write_bytes(self.input_bytes)
+        unlink = Path.unlink
+
+        def fail_cleanup(path, **kwargs):
+            self.assertTrue(self.target.exists())
+            self.assertTrue(Path(path).is_dir())
+            raise OSError("private-detail: simulated stage cleanup failure")
+
+        for unlink_fails in (False, True):
+            def rollback(path, *args, **kwargs):
+                if path == self.target and unlink_fails:
+                    raise OSError("private-detail: simulated rollback failure")
+                return unlink(path, *args, **kwargs)
+
+            with self.subTest(unlink_fails=unlink_fails), patch.object(
+                TemporaryDirectory, "_rmtree", side_effect=fail_cleanup,
+            ), patch.object(Path, "unlink", rollback):
+                result = adapter.execute_image_to_png(make_intent(), self.work)
+                self.assert_failure(result, ErrorCode.INVALID_OUTPUT)
+                self.assertEqual(self.target.exists(), unlink_fails)
+            stage, = self.work.glob(".unfold-png-*")
+            (stage / "converted.png").unlink()
+            stage.rmdir()
+        with Image.open(self.target) as output:
+            self.assertEqual(output.format, "PNG")
+            output.load()
+        self.assertEqual(self.source.read_bytes(), self.input_bytes)
