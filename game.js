@@ -223,7 +223,7 @@ function drawShape(n) {
   if (n === curSides) return;
   curSides = n;
   const rot = -Math.PI / 2;
-  const o = poly(n, 92, rot), i = poly(n, 52, rot + Math.PI / n);
+  const o = poly(n, 92, rot), i = poly(n, 50, rot);
   el.outer.setAttribute('points', o.map(p => p.join(',')).join(' '));
   el.inner.setAttribute('points', i.map(p => p.join(',')).join(' '));
   el.spokes.innerHTML = n <= 16 ? o.map((p, k) => {
