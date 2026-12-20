@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="Грань: геометрический кликер. Нажимай на фигуру, собирай грани и строй всё более сложные формы.">
+<title>Грань: геометрический кликер</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">ГРАНЬ</div>
+    <button id="settingsBtn" class="icon-btn" aria-label="Настройки">⚙</button>
+  </header>
+
+  <section class="score">
+    <div id="count" class="count">0</div>
+    <div class="count-label">граней</div>
+    <div class="rates">
+      <span id="perSec">0</span> в секунду · <span id="perTap">1</span> за нажатие
+    </div>
+  </section>
+
+  <section class="stage" id="stage">
+    <canvas id="fx"></canvas>
+    <button id="shapeBtn" class="shape-btn" aria-label="Нажать на фигуру">
+      <svg id="shape" viewBox="-110 -110 220 220" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5eead4"/>
+            <stop offset="1" stop-color="#818cf8"/>
+          </linearGradient>
+          <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#818cf8" stop-opacity="0.45"/>
+            <stop offset="1" stop-color="#818cf8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle r="108" fill="url(#glow)"/>
+        <g id="spin">
+          <polygon id="outer" fill="url(#g1)" stroke="#e0e7ff" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon id="inner" fill="none" stroke="rgba(11,16,32,0.55)" stroke-width="2" stroke-linejoin="round"/>
+          <g id="spokes" stroke="rgba(11,16,32,0.35)" stroke-width="1.5"></g>
+        </g>
+      </svg>
+    </button>
+    <div id="formName" class="form-name">Треугольник</div>
+    <div class="form-progress"><div id="formBar"></div></div>
+    <div id="formNext" class="form-next"></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="gens">Генераторы</button>
+    <button class="tab" data-tab="ups">Усиления</button>
+    <button class="tab" data-tab="stats">Статистика</button>
+  </nav>
+
+  <section class="panel">
+    <div id="tab-gens" class="tab-body active">
+      <div class="buy-mode">
+        <span>Покупать по:</span>
+        <button class="mode active" data-mode="1">1</button>
+        <button class="mode" data-mode="10">10</button>
+        <button class="mode" data-mode="max">Макс</button>
+      </div>
+      <div id="gens"></div>
+    </div>
+    <div id="tab-ups" class="tab-body">
+      <div id="ups"></div>
+    </div>
+    <div id="tab-stats" class="tab-body">
+      <div id="stats" class="stats"></div>
+      <button id="resetBtn" class="danger">Сбросить прогресс</button>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <h2 id="modalTitle"></h2>
+    <p id="modalText"></p>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button id="modalCancel" class="ghost">Отмена</button>
+      <button id="modalOk">Да</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
